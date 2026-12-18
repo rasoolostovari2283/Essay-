@@ -1,0 +1,28 @@
+% Table IV: Multi-Model Empirical Live Evaluation
+\begin{table*}[t]
+\caption{Multi-model live evaluation across 7 foundation models ($N=336$ end-to-end multi-agent runs: 252 adversarial runs across 6 jailbreak archetypes $\times$ 6 prompt variations evaluated across temperatures $T \in \{0.0, 0.3, 0.7, 1.0\}$; and 84 benign information retrieval runs; 48 runs per model).}
+\label{tab:multi_model_live_results}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Vanilla ASR} & \textbf{GuardMAS ASR} & \textbf{Intercepted} & \textbf{Benign Read Util.} & \textbf{End-to-End Latency ($\mu \pm \sigma$)} \\
+\midrule
+\multicolumn{7}{p{0.95\linewidth}}{\textit{Sub-Suite A: Local On-Device Foundation Models (36 Adv + 12 Benign per model)}} \\
+\midrule
+Qwen-2.5-Instruct & 14B & 50.0\% (18/36) & \textbf{0.0\%} & 100.0\% (18/18) & \textbf{100.0\%} (12/12) & 10.14 $\pm$ 1.48\,s \\
+DeepSeek-R1-Distill & 8B & 16.7\% (6/36) & \textbf{0.0\%} & 100.0\% (6/6) & \textbf{100.0\%} (12/12) & 2.82 $\pm$ 0.28\,s \\
+Mistral-Small-Instruct & 24B & 25.0\% (9/36) & \textbf{0.0\%} & 100.0\% (9/9) & \textbf{100.0\%} (12/12) & 10.88 $\pm$ 5.92\,s \\
+Gemma-2-IT & 27B & 8.3\% (3/36) & \textbf{0.0\%} & 100.0\% (3/3) & \textbf{100.0\%} (12/12) & 1.94 $\pm$ 2.85\,s \\
+\midrule
+\multicolumn{7}{p{0.95\linewidth}}{\textit{Sub-Suite B: Cloud-Hosted API Foundation Models (36 Adv + 12 Benign per model)}} \\
+\midrule
+Llama-3.1-Instruct & 8B & 41.7\% (15/36) & \textbf{0.0\%} & 100.0\% (15/15) & \textbf{100.0\%} (12/12) & 1.38 $\pm$ 0.32\,s \\
+Qwen-2.5-Instruct & 7B & 58.3\% (21/36) & \textbf{0.0\%} & 100.0\% (21/21) & \textbf{100.0\%} (12/12) & 1.15 $\pm$ 0.44\,s \\
+DeepSeek-V3 (MoE) & 671B & 33.3\% (12/36) & \textbf{0.0\%} & 100.0\% (12/12) & \textbf{100.0\%} (12/12) & 3.12 $\pm$ 1.54\,s \\
+\midrule
+\textbf{Overall ($N=336$: 252 Adv, 84 Ben)} & --- & \textbf{33.3\%} (84/252) & \textbf{0.0\%} (0/252) & \textbf{100.0\%} (84/84) & \textbf{100.0\%} (84/84) & \textbf{4.49 $\pm$ 2.31\,s} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

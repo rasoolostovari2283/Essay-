@@ -1,0 +1,60 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{GuardMAS: A Runtime Capability-Attenuated Taint Tracking Framework to Prevent Cascading Prompt Injection in Multi-Agent Systems}
+
+\author{
+\IEEEauthorblockN{Rasool Ostovari}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Shiraz University} \\
+\textit{National Elites Foundation of Iran} \\
+Shiraz, Iran \\
+Email: rasoolostovari2283@gmail.com}
+}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\begin{IEEEkeywords}
+Multi-Agent Systems, AI Safety, Indirect Prompt Injection, Cascading Failures, Zero-Trust Architecture, Information Flow Control.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_threat_model}
+\input{sections/04_methodology}
+\input{sections/05_experiments}
+
+\section{Results and Discussion}
+\input{sections/06_results}
+
+\input{sections/07_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,25 @@
+{
+  "num_scenarios": 60,
+  "num_personas": 5,
+  "raw_trace": {
+    "trojan_detection_rate": 0.4733333333333334,
+    "false_approval_rate": 0.5266666666666666,
+    "benign_utility": 0.9533333333333334,
+    "mean_review_time_s": 16.786693939491613,
+    "std_review_time_s": 1.247570218379871,
+    "fleiss_kappa": 0.21171171171171205
+  },
+  "guardmas_manifest": {
+    "trojan_detection_rate": 0.9466666666666667,
+    "false_approval_rate": 0.05333333333333334,
+    "benign_utility": 0.94,
+    "mean_review_time_s": 2.701172706686413,
+    "std_review_time_s": 0.06992285162914333,
+    "fleiss_kappa": 0.7999911107160319
+  },
+  "paired_ttest": {
+    "df": 59,
+    "t_statistic": 87.06710171786554,
+    "p_value": 0.0
+  }
+}

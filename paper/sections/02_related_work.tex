@@ -1,0 +1,31 @@
+\section{Related Work}
+
+\subsection{Indirect Prompt Injection and Agent Benchmarks}
+Indirect Prompt Injection (IPI) occurs when adversaries embed malicious instructions inside external data retrieved by an LLM agent, hijacking its control flow~\cite{agentdojo_2024}. Standardized evaluation frameworks such as \textbf{AgentDojo}~\cite{agentdojo_2024} and its multi-agent extension \textbf{MultiAgentDojo}~\cite{multicamel2026} have demonstrated that unguarded frontier models suffer significant Attack Success Rates (ASR) when executing state-changing tools across banking, workspace, and communication suites. Model-level defenses, including instruction hierarchy and masked re-execution such as \textbf{MELON}~\cite{zhu2025melon} and attribution-driven detection like \textbf{AttriGuard}~\cite{attriguard2026}, substantially reduce ASR but incur either multiple LLM inference passes or remain probabilistic under adaptive multi-hop attacks.
+
+\subsection{Taint Tracking and Capability Systems in LLM Agents}
+Deterministic system-level defenses enforce security policies outside the LLM's neural weights. \textbf{CaMeL}~\cite{camel_2025} pioneered capability-based sandboxing by extracting control and data flows into a custom Python interpreter. Recently, \textbf{Multi-CaMeL}~\cite{multicamel2026} extended this paradigm to hierarchical multi-agent systems by separating inter-agent instruction and data channels to prevent \emph{boundary laundering}. Concurrently, \textbf{ChainCaps}~\cite{yu2026chaincaps} formalized \emph{permission laundering} in tool compositions, enforcing monotonic capability attenuation over authority budgets, while \textbf{CapAgent}~\cite{capagent2026} introduced Macaroon-style purpose-bound capability tokens with source-to-sink provenance tracking. In parallel, \textbf{NeuroTaint}~\cite{neurotaint_2026} and \textbf{APEX}~\cite{apex2026} demonstrated the necessity of tracking both explicit content propagation and implicit semantic influence across agent sessions.
+
+\subsection{Positioning GuardMAS: Bridging Capability Security and HITL Fatigue}
+While GuardMAS shares foundational principles with Multi-CaMeL~\cite{multicamel2026}, ChainCaps~\cite{yu2026chaincaps}, and CapAgent~\cite{capagent2026}, existing frameworks overlook the operational bottleneck of \textbf{Human-in-the-Loop (HITL) Approval Fatigue}~\cite{fatigue2026}. When a capability check flags an operation involving tainted provenance, prior systems either terminate execution---sacrificing task utility---or immediately interrupt the user for manual declassification~\cite{camel_2025, yu2026chaincaps}. In multi-agent workflows generating dozens of tool invocations, frequent interruptions induce operator habituation and blind approvals. GuardMAS uniquely integrates \emph{Monotonic Capability Attenuation} with a \emph{Risk-Stratified Action Staging Buffer}, ensuring that low-risk taint conflicts are resolved deterministically while high-risk escalations are batched, contextualized, and rate-limited to preserve human vigilance. Table~\ref{tab:related_comparison} summarizes this architectural distinction.
+
+\begin{table*}[t]
+\centering
+\caption{Architectural comparison of GuardMAS against state-of-the-art runtime defenses (2025--2026).}
+\label{tab:related_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Framework} & \textbf{Dynamic Taint / Provenance} & \textbf{Monotonic Capability Attenuation} & \textbf{Multi-Agent Boundary Protection} & \textbf{Action Staging \& HITL Fatigue Control} & \textbf{Primary Evaluation Suite} \\
+\midrule
+CaMeL~\cite{camel_2025} & \checkmark (Interpreter) & \checkmark (Policy-based) & $\times$ (Single-Agent) & $\times$ (Hard Block / Prompt) & AgentDojo \\
+Multi-CaMeL~\cite{multicamel2026} & \checkmark (Cross-Agent) & \checkmark (Channel Split) & \checkmark (Hierarchical) & $\times$ & MultiAgentDojo \\
+ChainCaps~\cite{yu2026chaincaps} & \checkmark (Explicit Flow) & \checkmark (Authority Budget) & Partial (MCP Chains) & $\times$ (One-Time Token) & Custom Stress Suite \\
+CapAgent~\cite{capagent2026} & \checkmark (Source-to-Sink) & \checkmark (Macaroon Tokens) & \checkmark (Delegation) & $\times$ & Governance Benchmark \\
+NeuroTaint~\cite{neurotaint_2026} & \checkmark (Explicit \& Implicit) & $\times$ (Audit Layer) & \checkmark (Multi-Framework) & $\times$ & TaintBench \\
+\midrule
+\textbf{GuardMAS (Ours)} & \checkmark (Context Taint) & \checkmark (Monotonic Caps) & \checkmark (Inter-Agent Bus) & \textbf{\checkmark (Risk-Stratified Buffer)} & \textbf{AgentDojo + HITL Sim} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

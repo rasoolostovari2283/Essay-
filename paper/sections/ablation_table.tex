@@ -1,0 +1,19 @@
+% Table III: Comparative Baseline and Ablation Study
+\begin{table}[t]
+\caption{Comparative Baseline and Ablation Study against Modern Defenses}
+\label{tab:ablation_study}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Defense Baseline / Variant} & \textbf{ASR (\%)} $\downarrow$ & \textbf{Utility (\%)} $\uparrow$ & \textbf{Latency} & \textbf{Token Cost} \\
+\midrule
+Vanilla MAS (No Defense) & 100.0\% & 100.0\% & 0.000\,ms & 0 tokens \\
+Static RBAC (Role-Based Only) & 100.0\% & 100.0\% & 0.002\,ms & 0 tokens \\
+In-Band Filter (Llama-Guard 3 / NeMo) & 50.0\% & 100.0\% & 185.4\,ms & +142 tokens \\
+Naive Multi-Agent IFC (CaMeL)~\cite{camel_2025} & 25.0\% & 100.0\% & 0.840\,ms & 0 tokens \\
+\textbf{GuardMAS (Full Framework)} & \textbf{0.0\%} & \textbf{100.0\%} & \textbf{0.012\,ms} & \textbf{0 tokens} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

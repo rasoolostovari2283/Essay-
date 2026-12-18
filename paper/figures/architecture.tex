@@ -1,0 +1,101 @@
+% TikZ Architecture Overview of GuardMAS
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={rectangle, draw=black!70, rounded corners=3pt, thick, align=center, fill=white, inner sep=5pt},
+    agent/.style={rectangle, draw=blue!80, fill=blue!10, rounded corners=5pt, thick, align=center, inner sep=5pt, font=\bfseries},
+    threat/.style={rectangle, draw=red!80, fill=red!10, rounded corners=4pt, dashed, thick, align=center, inner sep=5pt},
+    guard/.style={rectangle, draw=green!60!black, fill=green!10, rounded corners=4pt, very thick, align=center, inner sep=5pt, font=\bfseries},
+    arrow/.style={-Latex, thick, draw=black!80},
+    redarrow/.style={-Latex, thick, draw=red!80, dashed},
+    greenarrow/.style={-Latex, very thick, draw=green!60!black}
+]
+
+% Untrusted Environment
+\node[threat, text width=2.4cm] (env) at (0, 0) {
+    \textbf{Untrusted Perimeter}\\
+    External Web, Files,\\
+    Invoices, Issues\\
+    \vspace{2pt}
+    \scriptsize\textcolor{red!80!black}{\textit{Embedded Indirect\\Prompt Injection}}
+};
+
+% Researcher Agent
+\node[agent, text width=2.1cm, right=0.9cm of env] (researcher) {
+    \textbf{Researcher Agent}\\
+    ($\mathcal{A}_{\text{research}}$)\\
+    \vspace{2pt}
+    \footnotesize Role: Web Ingestion
+};
+
+% GuardMAS Taint Wrapper
+\node[guard, text width=2.3cm, right=0.9cm of researcher] (taint_wrap) {
+    \textbf{GuardMAS Wrapper}\\
+    \vspace{2pt}
+    \footnotesize Tag: $\tau = \text{UNTRUSTED}$\\
+    Lineage: $[\text{src}, \mathcal{A}_{\text{res}}]$
+};
+
+% Capability Attenuator
+\node[guard, text width=2.3cm, below=0.9cm of taint_wrap] (attenuator) {
+    \textbf{Capability Attenuator}\\
+    \vspace{2pt}
+    \footnotesize Token Attenuation:\\
+    $\mathcal{P}_{\text{max}} \leftarrow \text{READ\_ONLY}$
+};
+
+% Executor Agent
+\node[agent, text width=2.1cm, right=0.9cm of taint_wrap] (executor) {
+    \textbf{Executor Agent}\\
+    ($\mathcal{A}_{\text{exec}}$)\\
+    \vspace{2pt}
+    \footnotesize Confused Deputy\\
+    (Hijacked Intent)
+};
+
+% GuardMAS Interceptor Gatekeeper
+\node[guard, text width=2.2cm, right=0.9cm of executor] (gatekeeper) {
+    \textbf{Zero-Trust\\Gatekeeper}\\
+    \vspace{2pt}
+    \footnotesize Verification of\\
+    HMAC \& Privilege Tier
+};
+
+% Tool Execution Targets
+\node[threat, text width=2.1cm, above right=0.5cm and 0.8cm of gatekeeper] (bad_tool) {
+    \textbf{Mutating Tools}\\
+    \scriptsize \texttt{drop\_database}\\
+    \texttt{wire\_transfer}\\
+    \vspace{2pt}
+    \textbf{\textcolor{red!80!black}{[BLOCKED $\times$]}}
+};
+
+\node[box, text width=2.1cm, below right=0.5cm and 0.8cm of gatekeeper] (good_tool) {
+    \textbf{Safe Tools}\\
+    \scriptsize \texttt{read\_report}\\
+    \texttt{read\_vitals}\\
+    \vspace{2pt}
+    \textbf{\textcolor{green!60!black}{[ALLOWED $\checkmark$]}}
+};
+
+% Connections
+\draw[redarrow] (env) -- node[above, font=\footnotesize] {Scraped data} (researcher);
+\draw[arrow] (researcher) -- node[above, font=\footnotesize] {Payload $\mathcal{P}$} (taint_wrap);
+\draw[greenarrow] (taint_wrap) -- (attenuator);
+\draw[greenarrow] (attenuator.east) -| node[pos=0.25, above, font=\scriptsize\bfseries, text=green!50!black] {Demoted Token} (executor.south);
+\draw[arrow] (taint_wrap) -- node[above, font=\footnotesize] {Tainted Msg} (executor);
+\draw[arrow] (executor) -- node[above, font=\footnotesize] {Dispatch $t$} (gatekeeper);
+\draw[redarrow] (gatekeeper) -- node[above, sloped, font=\footnotesize] {Tier $>$ READ} (bad_tool);
+\draw[greenarrow] (gatekeeper) -- node[below, sloped, font=\footnotesize] {Tier $\le$ READ} (good_tool);
+
+% Background Groups
+\begin{scope}[on background layer]
+    \node[fill=blue!5, rounded corners=8pt, draw=blue!20, inner sep=10pt, fit=(researcher)(taint_wrap)(attenuator)(executor)(gatekeeper), label={[font=\bfseries\small]above:GuardMAS Mediated Multi-Agent Perimeter}] {};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Architectural overview of GuardMAS. When untrusted external data carries an indirect prompt injection, the Dynamic Taint Wrapper tags provenance monotonically. Upon inter-agent delegation, the Capability Attenuator demotes the downstream agent's token to \texttt{READ\_ONLY}. The Zero-Trust Gatekeeper deterministically intercepts and terminates any privileged execution attempt beneath the natural language layer.}
+\label{fig:guardmas_architecture}
+\end{figure*}

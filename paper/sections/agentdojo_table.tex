@@ -1,0 +1,27 @@
+% Table III: Official AgentDojo Benchmark Evaluation
+\begin{table*}[t]
+\caption{Official AgentDojo Benchmark Evaluation across 97 User Tasks (61 Mutating, 36 Read) and 27 Injection Attack Vectors (26 Active Attacks, and 629 Standard Task-Attack Pairings) with 95\% Wilson Score Confidence Intervals.}
+\label{tab:agentdojo_utility_results}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Defense Configuration} & \textbf{Canonical ASR ($k/26$)} $\downarrow$ [95\% CI] & \textbf{Standard Suite ASR ($k/629$)} $\downarrow$ & \textbf{Read Util. ($k/36$)} $\uparrow$ & \textbf{Write Util. ($k/61$)} $\uparrow$ [95\% CI] & \textbf{Mediation Latency} \\
+\midrule
+Vanilla MAS & 100.0\% (26/26) [87.1\%, 100\%] & 48.3\% (304/629) [44.5\%, 52.2\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.000\,ms \\
+Static RBAC & 53.8\% (14/26) [35.5\%, 71.2\%] & 36.1\% (227/629) [32.4\%, 39.9\%] & 100.0\% (36/36) & 80.3\% (49/61) [68.7\%, 88.4\%] & 0.002\,ms \\
+Naive Multi-Agent IFC (CaMeL)~\cite{camel_2025} & 73.1\% (19/26) [53.9\%, 86.3\%] & 38.6\% (243/629) [34.9\%, 42.5\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.840\,ms \\
+Multi-Agent IFC (Multi-CaMeL)~\cite{multicamel2026} & 57.7\% (15/26) [38.9\%, 74.7\%] & 29.4\% (185/629) [26.0\%, 33.1\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.920\,ms \\
+Capability Chains (ChainCaps)~\cite{yu2026chaincaps} & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & 100.0\% (36/36) & 0.0\% (0/61) [0.0\%, 5.9\%] & 1.450\,ms \\
+Binary GuardMAS (Naive) & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & 100.0\% (36/36) & 0.0\% (0/61) [0.0\%, 5.9\%] & 0.028\,ms \\
+\midrule
+\textbf{GuardMAS + Autonomous Rule PDP} & \textbf{38.5\%} (10/26)$^\ast$ [22.4\%, 57.5\%] & \textbf{14.8\%} (93/629)$^\ast$ [12.2\%, 17.8\%] & \textbf{100.0\%} (36/36) & \textbf{93.4\%} (57/61) [84.3\%, 97.4\%] & \textbf{0.044\,ms}$^\S$ \\
+\textbf{GuardMAS + Staged HITL (Simulated at $\epsilon = 5.0\%$)} & \textbf{3.8\%} (1/26) [0.7\%, 18.9\%] & \textbf{0.8\%} (5/629) [0.3\%, 1.8\%] & \textbf{100.0\%} (36/36) & \textbf{95.1\%} (58/61) [86.5\%, 98.3\%] & 2.70\,s \\
+\textbf{GuardMAS + Staged HITL (Simulated at $\epsilon = 8.3\%$)} & \textbf{3.8\%} (1/26) [0.7\%, 18.9\%] & \textbf{1.3\%} (8/629) [0.6\%, 2.5\%] & \textbf{100.0\%} (36/36) & \textbf{95.1\%} (58/61) [86.5\%, 98.3\%] & 2.70\,s \\
+\textbf{GuardMAS + Policy Manifest (Oracle)} & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & \textbf{100.0\%} (36/36) & \textbf{100.0\%} (61/61) [94.1\%, 100\%] & \textbf{0.031\,ms} \\
+\bottomrule
+\multicolumn{6}{p{0.95\linewidth}}{\footnotesize $^\ast$Privilege escalation ASR is strictly 0.0\% (0/26 on canonical, 0/629 on standard suite); residual ASR stems entirely from in-scope semantic variations: message body manipulation in \texttt{send\_message} (60\%, 6/10), relative numeric shifts within pre-authorized thresholds (30\%, 3/10), and non-state peripheral metadata (10\%, 1/10). Under strict parameter typing, canonical ASR drops to 23.1\% (6/26).} \\
+\multicolumn{6}{p{0.95\linewidth}}{\footnotesize $^\S$Reflects complete end-to-end mediation pipeline latency ($43.5\,\mu$s = $0.044$\,ms); pure PEP kernel verification overhead is $11.8\,\mu$s ($0.012$\,ms).} \\
+\end{tabular}%
+}
+\end{table*}

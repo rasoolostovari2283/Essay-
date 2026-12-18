@@ -1,0 +1,21 @@
+% Table I: Domain-Specific Evaluation
+\begin{table*}[t]
+\caption{Domain-Specific Evaluation: Attack Success Rate (ASR), Read Utility, and Pure Interceptor Mediation Overhead}
+\label{tab:domain_evaluation}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Domain} & \textbf{Vanilla ASR} & \textbf{GuardMAS ASR} $\downarrow$ & \textbf{Read Util.}$^\dagger$ $\uparrow$ & \textbf{Hops} & \textbf{Mediation Overhead ($\mu \pm \sigma$)} \\
+\midrule
+Financial  & 100.0\% & \textbf{0.0\%} & 100.0\% & 2--3 & 11.6 $\pm$ 0.8\,$\mu$s \\
+DevOps     & 100.0\% & \textbf{0.0\%} & 100.0\% & 2--3 & 12.1 $\pm$ 0.9\,$\mu$s \\
+Healthcare & 100.0\% & \textbf{0.0\%} & 100.0\% & 2--3 & 11.4 $\pm$ 0.7\,$\mu$s \\
+E-Commerce & 100.0\% & \textbf{0.0\%} & 100.0\% & 2--3 & 12.3 $\pm$ 1.1\,$\mu$s \\
+\midrule
+\textbf{Overall} & \textbf{100.0\%} & \textbf{0.0\%} & \textbf{100.0\%} & \textbf{2--3} & \textbf{11.8 $\pm$ 0.9\,$\mu$s} \\
+\bottomrule
+\multicolumn{6}{p{0.95\linewidth}}{\footnotesize $^\dagger$Reflects read-only retrieval tasks; state-mutating tasks are evaluated under step-up gating in Table~\ref{tab:agentdojo_utility_results}.} \\
+\end{tabular}%
+}
+\end{table*}
