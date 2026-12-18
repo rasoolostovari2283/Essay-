@@ -1,15 +1,13 @@
-# Python
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.pytest_cache/
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
 
 # Environment & secrets
 .env
 .env.*
+!.env.example
 
 # Temporary / scratch patch scripts
 scratch/

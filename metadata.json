@@ -1,0 +1,5 @@
+{
+  "name": "GuardMAS: Runtime Defense for Multi-Agent LLM Systems",
+  "description": "Deterministic four-layer runtime defense architecture protecting LLM Multi-Agent Systems against Indirect Prompt Injection, Cross-Agent Permission Laundering, and HITL Approval Fatigue.",
+  "requestFramePermissions": []
+}
