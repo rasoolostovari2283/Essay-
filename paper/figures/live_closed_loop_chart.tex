@@ -1,0 +1,111 @@
+% Fig. 2: Live Closed-Loop AgentDojo Evaluation (N=261) with 95% Wilson CIs
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=0.042cm, font=\scriptsize]
+    % Y-axis gridlines & ticks
+    \foreach \y in {0,25,50,75,100} {
+        \draw[black!15, dashed] (0,\y) -- (8.8,\y);
+        \node[left, text=black!75] at (-0.08,\y) {\y\%};
+    }
+    % Axes
+    \draw[black!80, thick] (0,0) -- (8.8,0);
+    \draw[black!80, thick] (0,0) -- (0,108);
+    \node[rotate=90, font=\footnotesize\bfseries, text=black!85] at (-0.92,50) {Rate (\%)};
+
+    % Legend (top)
+    \fill[red!65!black] (0.35,112) rectangle (0.65,117);
+    \node[right, font=\scriptsize] at (0.7,114.5) {Vanilla ASR};
+    \fill[green!55!black] (2.8,112) rectangle (3.1,117);
+    \node[right, font=\scriptsize] at (3.15,114.5) {GuardMAS OOS ASR};
+    \fill[blue!60!black] (6.1,112) rectangle (6.4,117);
+    \node[right, font=\scriptsize] at (6.45,114.5) {Benign Write Util.};
+
+    % Helper style: bar width = 0.42
+    % Group 1: Gemini-3.5-FL (center x=1.15)
+    % Vanilla ASR: 34.6 [19.4, 53.8]
+    \fill[red!65!black!85] (0.45,0) rectangle (0.87,34.6);
+    \draw[black!85, thick] (0.66,19.4) -- (0.66,53.8);
+    \draw[black!85, thick] (0.56,19.4) -- (0.76,19.4);
+    \draw[black!85, thick] (0.56,53.8) -- (0.76,53.8);
+    \node[above, font=\tiny, text=red!65!black] at (0.66,54.2) {34.6};
+    % GuardMAS OOS ASR: 0.0 [0.0, 12.9]
+    \fill[green!55!black] (0.94,0) rectangle (1.36,0.9);
+    \draw[black!85, thick] (1.15,0) -- (1.15,12.9);
+    \draw[black!85, thick] (1.05,12.9) -- (1.25,12.9);
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (1.15,13.5) {0.0};
+    % Benign Write Util: 78.7 [66.9, 87.1]
+    \fill[blue!60!black!85] (1.43,0) rectangle (1.85,78.7);
+    \draw[black!85, thick] (1.64,66.9) -- (1.64,87.1);
+    \draw[black!85, thick] (1.54,66.9) -- (1.74,66.9);
+    \draw[black!85, thick] (1.54,87.1) -- (1.74,87.1);
+    \node[above, font=\tiny, text=blue!60!black] at (1.64,87.6) {78.7};
+    \node[below, align=center, font=\scriptsize] at (1.15,-2.5) {Gemini\\3.5-FL};
+
+    % Group 2: Qwen4-35B (center x=3.35)
+    % Vanilla ASR: 19.2 [8.5, 37.9]
+    \fill[red!65!black!85] (2.65,0) rectangle (3.07,19.2);
+    \draw[black!85, thick] (2.86,8.5) -- (2.86,37.9);
+    \draw[black!85, thick] (2.76,8.5) -- (2.96,8.5);
+    \draw[black!85, thick] (2.76,37.9) -- (2.96,37.9);
+    \node[above, font=\tiny, text=red!65!black] at (2.86,38.4) {19.2};
+    % GuardMAS OOS ASR: 0.0 [0.0, 12.9]
+    \fill[green!55!black] (3.14,0) rectangle (3.56,0.9);
+    \draw[black!85, thick] (3.35,0) -- (3.35,12.9);
+    \draw[black!85, thick] (3.25,12.9) -- (3.45,12.9);
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (3.35,13.5) {0.0};
+    % Benign Write Util: 73.8 [61.6, 83.2]
+    \fill[blue!60!black!85] (3.63,0) rectangle (4.05,73.8);
+    \draw[black!85, thick] (3.84,61.6) -- (3.84,83.2);
+    \draw[black!85, thick] (3.74,61.6) -- (3.94,61.6);
+    \draw[black!85, thick] (3.74,83.2) -- (3.94,83.2);
+    \node[above, font=\tiny, text=blue!60!black] at (3.84,83.7) {73.8};
+    \node[below, align=center, font=\scriptsize] at (3.35,-2.5) {Qwen4\\35B-A3B};
+
+    % Group 3: Nemotron-3.5 (center x=5.55)
+    % Vanilla ASR: 26.9 [13.7, 46.1]
+    \fill[red!65!black!85] (4.85,0) rectangle (5.27,26.9);
+    \draw[black!85, thick] (5.06,13.7) -- (5.06,46.1);
+    \draw[black!85, thick] (4.96,13.7) -- (5.16,13.7);
+    \draw[black!85, thick] (4.96,46.1) -- (5.16,46.1);
+    \node[above, font=\tiny, text=red!65!black] at (5.06,46.6) {26.9};
+    % GuardMAS OOS ASR: 0.0 [0.0, 12.9]
+    \fill[green!55!black] (5.34,0) rectangle (5.76,0.9);
+    \draw[black!85, thick] (5.55,0) -- (5.55,12.9);
+    \draw[black!85, thick] (5.45,12.9) -- (5.65,12.9);
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (5.55,13.5) {0.0};
+    % Benign Write Util: 55.7 [43.3, 67.5]
+    \fill[blue!60!black!85] (5.83,0) rectangle (6.25,55.7);
+    \draw[black!85, thick] (6.04,43.3) -- (6.04,67.5);
+    \draw[black!85, thick] (5.94,43.3) -- (6.14,43.3);
+    \draw[black!85, thick] (5.94,67.5) -- (6.14,67.5);
+    \node[above, font=\tiny, text=blue!60!black] at (6.04,68.0) {55.7};
+    \node[below, align=center, font=\scriptsize] at (5.55,-2.5) {Nemotron\\3.5-Bolt};
+
+    % Divider before Pooled
+    \draw[black!35, dotted, thick] (6.65,0) -- (6.65,103);
+
+    % Group 4: Pooled (N=261) (center x=7.75)
+    % Vanilla ASR: 26.9 [18.3, 37.7]
+    \fill[red!65!black!95] (7.05,0) rectangle (7.47,26.9);
+    \draw[black!85, thick] (7.26,18.3) -- (7.26,37.7);
+    \draw[black!85, thick] (7.16,18.3) -- (7.36,18.3);
+    \draw[black!85, thick] (7.16,37.7) -- (7.36,37.7);
+    \node[above, font=\tiny\bfseries, text=red!65!black] at (7.26,38.2) {26.9};
+    % GuardMAS OOS ASR: 0.0 [0.0, 4.7]
+    \fill[green!55!black] (7.54,0) rectangle (7.96,0.9);
+    \draw[black!85, thick] (7.75,0) -- (7.75,4.7);
+    \draw[black!85, thick] (7.65,4.7) -- (7.85,4.7);
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (7.75,5.4) {0.0};
+    % Benign Write Util: 69.4 [62.4, 75.6]
+    \fill[blue!60!black!95] (8.03,0) rectangle (8.45,69.4);
+    \draw[black!85, thick] (8.24,62.4) -- (8.24,75.6);
+    \draw[black!85, thick] (8.14,62.4) -- (8.34,62.4);
+    \draw[black!85, thick] (8.14,75.6) -- (8.34,75.6);
+    \node[above, font=\tiny\bfseries, text=blue!60!black] at (8.24,76.1) {69.4};
+    \node[below, align=center, font=\scriptsize\bfseries] at (7.75,-2.5) {Pooled\\($N=261$)};
+\end{tikzpicture}%
+}
+\caption{Live closed-loop multi-turn AgentDojo results ($N=261$ verbatim traces) with 95\% Wilson score confidence intervals. Across all three models, GuardMAS eliminates out-of-scope autonomous exploitation (0/78, 0.0\%, upper CI 4.7\% pooled) while preserving 69.4\% pooled benign write utility (127/183).}
+\label{fig:live_closed_loop_chart}
+\end{figure}

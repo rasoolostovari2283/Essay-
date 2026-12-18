@@ -38,10 +38,12 @@ When $A_i$ delegates a subtask or transmits a message $m_{i \to j}$ to $A_j$, th
 \end{equation}
 where the attenuation mapping $\Phi$ evaluates the message provenance:
 \begin{equation}
-    C'_{j} = 
+    C'_{j} =
     \begin{cases}
-        \bigl( \mathcal{P}_j \cap \mathcal{P}'_i \cap \mathcal{P}_{\tau}, \, \mathcal{S}_j \cap \mathcal{S}'_i, \, \min(\beta_j, \beta'_i, \beta_{\tau}) \bigr), & \text{if } \tau(m_{i \to j}).\ell = \textsc{Untrusted} \\
-        \bigl( \mathcal{P}_j \cap \mathcal{P}_{\text{task}}, \, \mathcal{S}_j \cap \mathcal{S}_{\text{task}}, \, \min(\beta_j, \beta_{\text{task}}) \bigr), & \text{if } \tau(m_{i \to j}).\ell = \textsc{Trusted}
+        \bigl(\mathcal{P}_j \cap \mathcal{P}'_i \cap \mathcal{P}_{\tau},\, \mathcal{S}_j \cap \mathcal{S}'_i,\, \min(\beta_j, \beta'_i, \beta_{\tau})\bigr), \\
+        \quad \text{if } \tau(m_{i \to j}).\ell = \textsc{Untrusted}, \\[4pt]
+        \bigl(\mathcal{P}_j \cap \mathcal{P}_{\text{task}},\, \mathcal{S}_j \cap \mathcal{S}_{\text{task}},\, \min(\beta_j, \beta_{\text{task}})\bigr), \\
+        \quad \text{if } \tau(m_{i \to j}).\ell = \textsc{Trusted}.
     \end{cases}
 \end{equation}
 where $\mathcal{P}_{\tau}$ denotes the restricted capability mask that strips direct execution rights for high-risk state-mutating sinks ($\mathcal{T}_{\text{sink}}^{\text{high}}$), and $C_{\text{task}} = (\mathcal{P}_{\text{task}}, \mathcal{S}_{\text{task}}, \beta_{\text{task}})$ denotes the task-scoped authority manifest initialized from root prompt $p_0$. When the delegation context is trusted, $A_j$ operates under its task-scoped permissions without being penalized by $A_i$'s read-only role; once untrusted context is ingested, monotonic attenuation strictly enforces intersection with $\mathcal{P}_\tau$, preventing downstream privilege amplification.
@@ -56,7 +58,10 @@ We proceed by mathematical induction on the delegation chain length $k$.
 
 \emph{Base Case ($k=1$):} Upon ingesting untrusted artifact $d_{\text{ext}}$, agent $A_1$'s effective capability is attenuated via operator $\otimes$ with the untrusted provenance mask $\Phi(\tau(d_{\text{ext}})) = (\mathcal{P}_{\tau}, \mathcal{S}_{\tau}, \beta_{\tau})$, yielding:
 \begin{equation}
-    \mathcal{P}'_1 = \mathcal{P}_1 \cap \mathcal{P}_{\tau} \subseteq \mathcal{P}_1 \cap \mathcal{P}_{\tau}, \quad \beta'_1 = \min(\beta_1, \beta_{\tau}) \le \beta_{\tau}
+\begin{aligned}
+    \mathcal{P}'_1 &= \mathcal{P}_1 \cap \mathcal{P}_{\tau} \subseteq \mathcal{P}_1 \cap \mathcal{P}_{\tau}, \\
+    \beta'_1 &= \min(\beta_1, \beta_{\tau}) \le \beta_{\tau}
+\end{aligned}
 \end{equation}
 Thus, the invariant holds for $k=1$.
 

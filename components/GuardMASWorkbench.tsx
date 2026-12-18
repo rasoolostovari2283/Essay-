@@ -18,9 +18,11 @@ import {
   FileCheck2,
   GitBranch,
   Cpu,
+  FileText,
 } from "lucide-react";
+import PaperPreview from "./PaperPreview";
 
-type TabId = "overview" | "sandbox" | "benchmarks" | "tests";
+type TabId = "overview" | "sandbox" | "benchmarks" | "tests" | "paper";
 type DefenseMode =
   | "guardmas_hitl"
   | "binary_guardmas"
@@ -464,7 +466,7 @@ export default function GuardMASWorkbench() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center">
@@ -487,6 +489,7 @@ export default function GuardMASWorkbench() {
                 { id: "sandbox", label: "Runtime Sandbox", icon: Terminal },
                 { id: "benchmarks", label: "Benchmarks", icon: FlaskConical },
                 { id: "tests", label: "Verification Suite", icon: FileCheck2 },
+                { id: "paper", label: "Paper Preview", icon: FileText },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -1488,6 +1491,18 @@ export default function GuardMASWorkbench() {
                   </>
                 )}
               </div>
+            </motion.section>
+          )}
+
+          {activeTab === "paper" && (
+            <motion.section
+              key="paper"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <PaperPreview />
             </motion.section>
           )}
         </AnimatePresence>

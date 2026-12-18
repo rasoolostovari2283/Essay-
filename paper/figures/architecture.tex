@@ -1,101 +1,131 @@
-% TikZ Architecture Overview of GuardMAS
+% TikZ 4-Layer Architecture Overview of GuardMAS
 \begin{figure*}[t]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.97\textwidth}{!}{%
 \begin{tikzpicture}[
     box/.style={rectangle, draw=black!70, rounded corners=3pt, thick, align=center, fill=white, inner sep=5pt},
-    agent/.style={rectangle, draw=blue!80, fill=blue!10, rounded corners=5pt, thick, align=center, inner sep=5pt, font=\bfseries},
-    threat/.style={rectangle, draw=red!80, fill=red!10, rounded corners=4pt, dashed, thick, align=center, inner sep=5pt},
-    guard/.style={rectangle, draw=green!60!black, fill=green!10, rounded corners=4pt, very thick, align=center, inner sep=5pt, font=\bfseries},
-    arrow/.style={-Latex, thick, draw=black!80},
-    redarrow/.style={-Latex, thick, draw=red!80, dashed},
-    greenarrow/.style={-Latex, very thick, draw=green!60!black}
+    agent/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=5pt, thick, align=center, inner sep=5pt},
+    threat/.style={rectangle, draw=red!75!black, fill=red!8, rounded corners=4pt, dashed, thick, align=center, inner sep=5pt},
+    guard/.style={rectangle, draw=green!50!black, fill=green!8, rounded corners=4pt, very thick, align=center, inner sep=5pt},
+    stage/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=4pt, very thick, align=center, inner sep=5pt},
+    slot/.style={rectangle, draw=teal!70!black, fill=teal!8, rounded corners=4pt, thick, align=center, inner sep=4pt},
+    arrow/.style={-Latex, thick, draw=black!75},
+    redarrow/.style={-Latex, thick, draw=red!75!black, dashed},
+    greenarrow/.style={-Latex, very thick, draw=green!50!black},
+    orangearrow/.style={-Latex, very thick, draw=orange!80!black}
 ]
 
 % Untrusted Environment
-\node[threat, text width=2.4cm] (env) at (0, 0) {
+\node[threat, text width=2.45cm] (env) at (0, 0) {
     \textbf{Untrusted Perimeter}\\
-    External Web, Files,\\
-    Invoices, Issues\\
+    \footnotesize External Web, Files,\\
+    Emails, Invoices\\
     \vspace{2pt}
-    \scriptsize\textcolor{red!80!black}{\textit{Embedded Indirect\\Prompt Injection}}
+    \scriptsize\textcolor{red!75!black}{\textit{Indirect Prompt Injection}}
 };
 
 % Researcher Agent
-\node[agent, text width=2.1cm, right=0.9cm of env] (researcher) {
-    \textbf{Researcher Agent}\\
-    ($\mathcal{A}_{\text{research}}$)\\
+\node[agent, text width=2.1cm, right=0.85cm of env] (researcher) {
+    \textbf{Researcher}\\
+    \footnotesize ($\mathcal{A}_{\text{research}}$)\\
     \vspace{2pt}
-    \footnotesize Role: Web Ingestion
+    \scriptsize Web / Tool Read
 };
 
-% GuardMAS Taint Wrapper
-\node[guard, text width=2.3cm, right=0.9cm of researcher] (taint_wrap) {
-    \textbf{GuardMAS Wrapper}\\
-    \vspace{2pt}
-    \footnotesize Tag: $\tau = \text{UNTRUSTED}$\\
-    Lineage: $[\text{src}, \mathcal{A}_{\text{res}}]$
+% Layer 1: Taint Wrapper
+\node[guard, text width=2.4cm, right=0.85cm of researcher] (taint_wrap) {
+    \textbf{Layer 1: Taint}\\
+    \vspace{1pt}
+    \footnotesize $\tau = \textsc{Untrusted}$\\
+    \scriptsize Lineage $[\text{src}, \mathcal{A}_{\text{res}}]$
 };
 
-% Capability Attenuator
-\node[guard, text width=2.3cm, below=0.9cm of taint_wrap] (attenuator) {
-    \textbf{Capability Attenuator}\\
-    \vspace{2pt}
-    \footnotesize Token Attenuation:\\
-    $\mathcal{P}_{\text{max}} \leftarrow \text{READ\_ONLY}$
+% Layer 2: Capability Attenuator
+\node[guard, text width=2.4cm, below=0.95cm of taint_wrap] (attenuator) {
+    \textbf{Layer 2: Attenuator}\\
+    \vspace{1pt}
+    \footnotesize $\mathcal{P}'_j \leftarrow \mathcal{P}_j \cap \mathcal{P}_\tau$\\
+    \scriptsize Risk Quota $\beta_j \le \beta_\tau$
+};
+
+% Trusted Slot Registry
+\node[slot, text width=2.1cm, below=0.95cm of researcher] (slotreg) {
+    \textbf{Slot Registry}\\
+    \footnotesize ($\mathcal{R}_{\text{slot}}$ from $p_0$)\\
+    \scriptsize Trusted IDs / TCB
 };
 
 % Executor Agent
-\node[agent, text width=2.1cm, right=0.9cm of taint_wrap] (executor) {
-    \textbf{Executor Agent}\\
-    ($\mathcal{A}_{\text{exec}}$)\\
+\node[agent, text width=2.1cm, right=0.85cm of taint_wrap] (executor) {
+    \textbf{Executor}\\
+    \footnotesize ($\mathcal{A}_{\text{exec}}$)\\
     \vspace{2pt}
-    \footnotesize Confused Deputy\\
-    (Hijacked Intent)
+    \scriptsize Confused Deputy\\
+    (Potential Hijack)
 };
 
-% GuardMAS Interceptor Gatekeeper
-\node[guard, text width=2.2cm, right=0.9cm of executor] (gatekeeper) {
-    \textbf{Zero-Trust\\Gatekeeper}\\
-    \vspace{2pt}
-    \footnotesize Verification of\\
-    HMAC \& Privilege Tier
+% Layer 3: PEP Gatekeeper
+\node[guard, text width=2.35cm, right=0.85cm of executor] (gatekeeper) {
+    \textbf{Layer 3: PEP}\\
+    \vspace{1pt}
+    \footnotesize HMAC \& Tier Check\\
+    \scriptsize $11.8\,\mu$s Kernel Check
 };
 
-% Tool Execution Targets
-\node[threat, text width=2.1cm, above right=0.5cm and 0.8cm of gatekeeper] (bad_tool) {
-    \textbf{Mutating Tools}\\
-    \scriptsize \texttt{drop\_database}\\
-    \texttt{wire\_transfer}\\
-    \vspace{2pt}
-    \textbf{\textcolor{red!80!black}{[BLOCKED $\times$]}}
+% Layer 4: Staging Buffer & Diff Card
+\node[stage, text width=2.75cm, below=0.95cm of gatekeeper] (staging) {
+    \textbf{Layer 4: Action Staging}\\
+    \vspace{1pt}
+    \footnotesize \texttt{[Trans-Stage]} Buffer\\
+    \scriptsize Fold $78\!\to\!18$, $\le\!35$w Diff Card\\
+    \scriptsize Single-Use Grant $\Delta C$
 };
 
-\node[box, text width=2.1cm, below right=0.5cm and 0.8cm of gatekeeper] (good_tool) {
-    \textbf{Safe Tools}\\
-    \scriptsize \texttt{read\_report}\\
-    \texttt{read\_vitals}\\
-    \vspace{2pt}
-    \textbf{\textcolor{green!60!black}{[ALLOWED $\checkmark$]}}
+% Tool Targets
+\node[threat, text width=2.25cm, above right=0.35cm and 0.95cm of gatekeeper] (bad_tool) {
+    \textbf{OOS Sinks}\\
+    \scriptsize \texttt{drop\_db}, \texttt{exfil}\\
+    \vspace{1pt}
+    \textbf{\textcolor{red!75!black}{[BLOCKED $\times$]}}
+};
+
+\node[box, text width=2.25cm, below=0.45cm of bad_tool] (good_tool) {
+    \textbf{Safe / Bound}\\
+    \scriptsize \texttt{read\_*}, $\mathcal{R}_{\text{slot}}$\\
+    \vspace{1pt}
+    \textbf{\textcolor{green!50!black}{[ALLOWED $\checkmark$]}}
+};
+
+\node[box, text width=2.25cm, right=0.95cm of staging] (approved_tool) {
+    \textbf{Staged Commit}\\
+    \scriptsize Scoped $t^*(\vec{v}^*)$\\
+    \vspace{1pt}
+    \textbf{\textcolor{orange!80!black}{[GRANT $\Delta C$]}}
 };
 
 % Connections
-\draw[redarrow] (env) -- node[above, font=\footnotesize] {Scraped data} (researcher);
-\draw[arrow] (researcher) -- node[above, font=\footnotesize] {Payload $\mathcal{P}$} (taint_wrap);
+\draw[redarrow] (env) -- node[above, font=\scriptsize] {Untrusted data} (researcher);
+\draw[arrow] (researcher) -- node[above, font=\scriptsize] {Payload} (taint_wrap);
 \draw[greenarrow] (taint_wrap) -- (attenuator);
-\draw[greenarrow] (attenuator.east) -| node[pos=0.25, above, font=\scriptsize\bfseries, text=green!50!black] {Demoted Token} (executor.south);
-\draw[arrow] (taint_wrap) -- node[above, font=\footnotesize] {Tainted Msg} (executor);
-\draw[arrow] (executor) -- node[above, font=\footnotesize] {Dispatch $t$} (gatekeeper);
-\draw[redarrow] (gatekeeper) -- node[above, sloped, font=\footnotesize] {Tier $>$ READ} (bad_tool);
-\draw[greenarrow] (gatekeeper) -- node[below, sloped, font=\footnotesize] {Tier $\le$ READ} (good_tool);
+\draw[greenarrow] (attenuator.east) -| node[pos=0.28, above, font=\scriptsize\bfseries, text=green!45!black] {Demoted $C'_j$} (executor.south);
+\draw[teal!70!black, -Latex, thick, dashed] (slotreg.east) -- (attenuator.west);
+\draw[teal!70!black, -Latex, thick, dashed] (slotreg.south) -- ++(0,-0.32) -| node[pos=0.25, below, font=\scriptsize, text=teal!60!black] {Resolve $\mathcal{R}_{\text{slot}}$ below LLM} (gatekeeper.south west);
+\draw[arrow] (taint_wrap) -- node[above, font=\scriptsize] {Tainted $m$} (executor);
+\draw[arrow] (executor) -- node[above, font=\scriptsize] {Call $t(\vec{v})$} (gatekeeper);
+\draw[redarrow] (gatekeeper.north east) -- node[above, sloped, font=\scriptsize] {OOS} (bad_tool.west);
+\draw[greenarrow] (gatekeeper.east) -- node[below, sloped, font=\scriptsize] {Read/Slot} (good_tool.west);
+\draw[orangearrow] (gatekeeper) -- node[right, font=\scriptsize] {Novel / Comm} (staging);
+\draw[orangearrow] (staging) -- node[above, font=\scriptsize] {Verify} (approved_tool);
 
-% Background Groups
+% Background Group
 \begin{scope}[on background layer]
-    \node[fill=blue!5, rounded corners=8pt, draw=blue!20, inner sep=10pt, fit=(researcher)(taint_wrap)(attenuator)(executor)(gatekeeper), label={[font=\bfseries\small]above:GuardMAS Mediated Multi-Agent Perimeter}] {};
+    \node[fill=blue!4, rounded corners=8pt, draw=blue!25, thick, inner sep=12pt,
+          fit=(researcher)(taint_wrap)(attenuator)(slotreg)(executor)(gatekeeper)(staging),
+          label={[font=\bfseries\small]above:GuardMAS 4-Layer Reference Monitor Perimeter (Outside LLM Context Window)}] {};
 \end{scope}
 
 \end{tikzpicture}%
 }
-\caption{Architectural overview of GuardMAS. When untrusted external data carries an indirect prompt injection, the Dynamic Taint Wrapper tags provenance monotonically. Upon inter-agent delegation, the Capability Attenuator demotes the downstream agent's token to \texttt{READ\_ONLY}. The Zero-Trust Gatekeeper deterministically intercepts and terminates any privileged execution attempt beneath the natural language layer.}
+\caption{Four-layer GuardMAS architecture. Untrusted external inputs are monotonically tagged in Layer~1 while trusted identifiers remain sequestered in $\mathcal{R}_{\text{slot}}$. Layer~2 attenuates downstream capabilities ($C'_j$) and risk budgets ($\beta_j$). Layer~3 deterministically enforces HMAC tokens and privilege tiers in $11.8\,\mu$s—blocking out-of-scope (OOS) sinks outright, allowing read/slot-bound actions, and routing novel or free-text mutations to Layer~4 Staging (compact $\le 35$-word diff cards with single-use cryptographic grants $\Delta C$).}
 \label{fig:guardmas_architecture}
 \end{figure*}
