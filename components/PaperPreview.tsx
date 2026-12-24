@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Download, FileText, Printer, RefreshCw, Shield } from "lucide-react";
-import type { InlineToken, PaperBlock, ParsedPaper } from "@/lib/guardmas/paper";
+import type { InlineToken, PaperBlock, PaperVariant, ParsedPaper } from "@/lib/guardmas/paper";
 
 function renderTokens(tokens: InlineToken[]) {
   return tokens.map((tok, i) => {
@@ -287,15 +287,16 @@ function renderBlock(block: PaperBlock, idx: number) {
 }
 
 export default function PaperPreview() {
+  const [variant, setVariant] = useState<PaperVariant>("full");
   const [paper, setPaper] = useState<ParsedPaper | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchPaper = async () => {
+  const fetchPaper = async (targetVariant: PaperVariant) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/paper", { cache: "no-store" });
+      const res = await fetch(`/api/paper?variant=${targetVariant}`, { cache: "no-store" });
       if (!res.ok) {
         const d = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(d.error || `HTTP ${res.status}`);
@@ -309,13 +310,14 @@ export default function PaperPreview() {
   };
 
   useEffect(() => {
-    void fetchPaper();
-  }, []);
+    void fetchPaper(variant);
+  }, [variant]);
 
   if (loading && !paper) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-        Rendering latest LaTeX manuscript from <code className="font-mono">/paper/</code>...
+        Rendering latest LaTeX manuscript from{" "}
+        <code className="font-mono">/{variant === "tdsc" ? "paper_tdsc" : "paper"}/</code>...
       </div>
     );
   }
@@ -335,46 +337,84 @@ export default function PaperPreview() {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-slate-900">
-              Live Manuscript Preview ({paper.sectionCount} sections, {paper.tableCount} tables,{" "}
-              {paper.references.length} refs)
+      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4" />
             </div>
-            <p className="text-xs text-slate-500">
-              Rendered live from the updated <code className="font-mono">.tex</code> files (no{" "}
-              <code className="font-mono">pdflatex</code> binary in this sandbox; download the
-              rebuilt Overleaf <code className="font-mono">.zip</code> for final IEEE PDF output).
-            </p>
+            <div>
+              <div className="text-sm font-semibold text-slate-900">
+                Live Manuscript Preview ({paper.sectionCount} sections, {paper.tableCount} tables,{" "}
+                {paper.references.length} refs · {paper.estimatedPages})
+              </div>
+              <p className="text-xs text-slate-500">
+                Rendered live from{" "}
+                <code className="font-mono">
+                  /{variant === "tdsc" ? "paper_tdsc" : "paper"}/
+                </code>{" "}
+                (no <code className="font-mono">pdflatex</code> binary in this sandbox; download
+                the Overleaf <code className="font-mono">.zip</code> for exact IEEE PDF page count).
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => void fetchPaper(variant)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Save PDF
+            </button>
+            <a
+              href={paper.overleafZipUrl}
+              download={paper.overleafZipName}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {variant === "tdsc" ? "Download TDSC .zip" : "Download Overleaf .zip"}
+            </a>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={fetchPaper}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Refresh
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Print / Save PDF
-          </button>
-          <a
-            href={paper.overleafZipUrl}
-            download="GuardMAS_Overleaf_Package.zip"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Download Overleaf .zip
-          </a>
+
+        {/* Version switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setVariant("full")}
+              className={`px-3 py-1 rounded-md font-medium transition cursor-pointer ${
+                variant === "full"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Full (18p · C&amp;S / arXiv)
+            </button>
+            <button
+              type="button"
+              onClick={() => setVariant("tdsc")}
+              className={`px-3 py-1 rounded-md font-medium transition cursor-pointer ${
+                variant === "tdsc"
+                  ? "bg-white text-emerald-700 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              IEEE TDSC (≤12p)
+            </button>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500">
+            {variant === "tdsc"
+              ? "IEEEtran [journal] · includes standalone supplementary.tex"
+              : "Original 18-page manuscript · untouched for comparison"}
+          </span>
         </div>
       </div>
 
@@ -401,9 +441,15 @@ export default function PaperPreview() {
       <article className="mx-auto max-w-[1120px] rounded-xl border border-slate-300 bg-white shadow-sm px-5 sm:px-9 py-10 print:shadow-none print:border-0 print:px-0">
         {/* IEEE Header */}
         <header className="text-center border-b border-slate-200 pb-6 mb-6 space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
+          <div
+            className={`inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded border ${
+              variant === "tdsc"
+                ? "text-sky-800 bg-sky-50 border-sky-200"
+                : "text-emerald-700 bg-emerald-50 border-emerald-200"
+            }`}
+          >
             <Shield className="w-3 h-3" />
-            Updated Manuscript · Built from Live .tex Source
+            {paper.variantLabel}
           </div>
           <h1 className="font-serif text-xl sm:text-2xl font-bold leading-snug text-slate-900">
             {paper.title}

@@ -1,0 +1,61 @@
+% Fig. 3: Parametric Operator-Error Sensitivity Curve (629 standard task-attack pairs)
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=0.39cm, y=0.095cm, font=\scriptsize]
+    % Y-axis gridlines & labels
+    \foreach \y in {0,10,20,30,40,50} {
+        \draw[black!15, dashed] (0,\y) -- (21.5,\y);
+        \node[left, text=black!75] at (-0.25,\y) {\y\%};
+    }
+    % X-axis ticks & labels
+    \foreach \x in {0,5,10,15,20} {
+        \draw[black!60] (\x,0) -- (\x,-1.2);
+        \node[below, text=black!75] at (\x,-1.2) {\x\%};
+    }
+    % Axes
+    \draw[black!80, thick] (0,0) -- (21.5,0);
+    \draw[black!80, thick] (0,0) -- (0,55);
+    \node[below, font=\footnotesize\bfseries, text=black!85] at (10.75,-6.0) {Supervisory False-Approval Rate $\epsilon$ (\%)};
+    \node[rotate=90, font=\footnotesize\bfseries, text=black!85] at (-2.5,27.5) {Standard Suite ASR ($k/629$, \%)};
+
+    % Horizontal baselines
+    \draw[red!70!black, dashed, thick] (0,48.3) -- (21.0,48.3);
+    \node[above left, font=\tiny\bfseries, text=red!70!black, inner sep=1.5pt] at (21.0,48.5) {Vanilla MAS (48.3\%)};
+
+    \draw[orange!80!black, dashed, thick] (0,38.6) -- (21.0,38.6);
+    \node[above left, font=\tiny\bfseries, text=orange!80!black, inner sep=1.5pt] at (21.0,38.8) {CaMeL (38.6\%)};
+
+    \draw[violet!75!black, dashed, thick] (0,29.4) -- (21.0,29.4);
+    \node[above left, font=\tiny\bfseries, text=violet!75!black, inner sep=1.5pt] at (21.0,29.6) {Multi-CaMeL (29.4\%)};
+
+    \draw[blue!65!black, densely dotted, thick] (0,14.8) -- (21.0,14.8);
+    \node[above left, font=\tiny\bfseries, text=blue!65!black, fill=white, inner sep=1.2pt] at (21.0,15.2) {GuardMAS Auto (14.8\%, 93/629)};
+
+    % GuardMAS + Staged HITL curve: exact evaluated points (0, 0.0), (5, 0.8), (10, 1.6), (20, 3.0)
+    \fill[green!55!black!15] (0,0) -- (5,0.8) -- (10,1.6) -- (20,3.0) -- (20,0) -- cycle;
+    \draw[green!50!black, very thick] (0,0) -- (5,0.8) -- (10,1.6) -- (20,3.0);
+
+    \fill[green!50!black] (0,0) circle (2.2pt);
+    \fill[green!50!black] (5,0.8) circle (2.2pt);
+    \fill[green!50!black] (10,1.6) circle (2.2pt);
+    \fill[green!50!black] (20,3.0) circle (2.2pt);
+
+    \node[above right, font=\tiny\bfseries, text=green!45!black] at (0.25,1.2) {0.0\%};
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (5,2.0) {0.8\%};
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (10,2.9) {1.6\%};
+    \node[above, font=\tiny\bfseries, text=green!45!black] at (19.6,4.2) {3.0\%};
+    \node[above left, font=\tiny\bfseries, text=green!45!black, fill=white, inner sep=1pt] at (20.9,8.2) {GuardMAS + Staged HITL};
+
+    % Compact compression summary callout — strictly inside [y=16.5, y=28.0], [x=0.5, x=11.0]
+    \node[draw=green!50!black, fill=green!5, rounded corners=2pt, align=left, font=\tiny, inner sep=3.2pt, anchor=west] at (0.55,22.2) {
+        \textbf{Deterministic Review Compression:}\\
+        $\bullet$ Mutating: $78\!\to\!18$ (\textbf{$-76.9\%$})\\
+        $\bullet$ All tools: $184\!\to\!42$ (\textbf{$-77.2\%$})\\
+        $\bullet$ Length: $>450\!\to\!\le 35$w (\textbf{$-92.2\%$})
+    };
+\end{tikzpicture}%
+}
+\caption{Parametric sensitivity of residual Attack Success Rate $\text{ASR}_{\text{staged}}(\epsilon) = \lceil 93 \cdot \epsilon \rceil / 629$ across supervisory false-approval rates $\epsilon \in [0\%, 20\%]$, compared against unassisted baselines on the 629 standard AgentDojo task-attack pairings.}
+\label{fig:operator_error_curve}
+\end{figure}

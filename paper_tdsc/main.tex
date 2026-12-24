@@ -1,0 +1,53 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{balance}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+
+\title{GuardMAS: Runtime Capability-Attenuated Taint Tracking to Prevent Cascading Prompt Injection in Multi-Agent Systems}
+
+\author{Rasool~Ostovari%
+\thanks{R. Ostovari is with the Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran (e-mail: rasool.ostovari@hafez.shirazu.ac.ir).}%
+\thanks{Code, replication harnesses, and verbatim live closed-loop traces ($N=261$ runs, $987{,}113$ tokens) are publicly available at \url{https://github.com/rasoolostovari2283/Essay-} and archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25393658}). Extended details and auxiliary cohorts are provided in the accompanying Supplementary Material.}}
+
+\markboth{IEEE Transactions on Dependable and Secure Computing}%
+{Ostovari: GuardMAS Runtime Defense for Multi-Agent LLM Systems}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\begin{IEEEkeywords}
+Multi-Agent Systems, Indirect Prompt Injection, Runtime Security, Information Flow Control, Capability Attenuation, LLM Safety.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_threat_model}
+\input{sections/04_methodology}
+\input{sections/05_experiments}
+\input{sections/06_results}
+\input{sections/07_conclusion}
+
+\FloatBarrier
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

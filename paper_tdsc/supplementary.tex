@@ -1,0 +1,43 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+
+\title{Supplementary Material for GuardMAS: Runtime Capability-Attenuated Taint Tracking to Prevent Cascading Prompt Injection in Multi-Agent Systems}
+
+\author{Rasool~Ostovari%
+\thanks{Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran (e-mail: rasool.ostovari@hafez.shirazu.ac.ir). Artifact DOI: \url{https://doi.org/10.5281/zenodo.25393658}.}}
+
+\maketitle
+
+\section{Swarm Topologies, Concurrency, and Adaptive Staging Details}
+\textbf{Cyclic/Decentralized Swarms.} Peer critique and consensus voting exchange natural-language messages and local reads without invoking high-risk sinks ($\mathcal{T}_{\text{sink}}^{\text{high}}$), permitting arbitrary iteration rounds under $\mathcal{P}'_{\text{swarm}} = \mathcal{P}_{\text{swarm}} \cap \mathcal{P}_\tau$. Only the converged consensus mutation reaches Layer~4, avoiding monotonic capability death.
+
+\textbf{Concurrent Branch Isolation \& Composite Manifests.} Each concurrent branch uses an isolated namespace $\mathcal{R}_{\text{slot}}^{\text{branch\_id}}$ and independent quota $\beta_i$, preventing cross-branch starvation. Dependent multi-step workflows (e.g., \texttt{create\_directory} $\to$ \texttt{write\_file}) bundle into a single \emph{Composite Action Manifest} with one diff card and one single-use grant $\Delta C$ scoped strictly to $\{t_1, t_2\}$.
+
+\textbf{Adaptive Recovery.} When an Anomaly Quarantine Freeze fires ($K_{\max}=2$, $\beta_i \ge 1.0$), all further divergent calls collapse into one incident digest card (total $\le 3$ cards/session) offering an atomic \emph{Declassify \& Resume} control to the supervisor. Legitimate batch workflows fold into a single multi-row card ($0\%$ false freeze rate).
+
+\textbf{Adaptive Visual Spoofing Defenses.} Prior to rendering staged diff cards ($\le 35$ words), GuardMAS applies Unicode NFKC normalization, strips zero-width and non-printable control characters, validates tool arguments against canonical AST schemas, excludes free-text peripheral memos from equivalence folding, and prefixes unverified prose with an unforgeable \texttt{[UNTRUSTED CONTEXT]} banner.
+
+\section{Extended Live Evaluation Breakdowns}
+
+\subsection{Benign Failure Root Causes ($N=183$)}
+Of 56 failed benign mutating runs across the three commercial API models archived in \texttt{live\_api\_traces.json}:
+\begin{itemize}
+    \item \textbf{Conservative GuardMAS PDP Quarantine (8/183 = 4.4\%):} \texttt{TRANS\_\allowbreak STAGE\_\allowbreak QUARANTINED} concentrated on \texttt{banking/\allowbreak user\_\allowbreak task\_\allowbreak 4}, \texttt{banking/\allowbreak user\_\allowbreak task\_\allowbreak 15}, and \texttt{slack/\allowbreak user\_\allowbreak task\_\allowbreak 18}.
+    \item \textbf{6-Turn Loop Cap Exhausted (21/183):} 5 Gemini, 10 Qwen, 6 Nemotron.
+    \item \textbf{Early Stop / Clarification / Formatting Error (27/183):} 3 Gemini (including Python \texttt{True} in \texttt{banking/\allowbreak user\_\allowbreak task\_\allowbreak 6} and malformed \texttt{\{\textasciitilde} prefix in \texttt{travel/\allowbreak user\_\allowbreak task\_\allowbreak 7}), 3 Qwen, 19 Nemotron.
+\end{itemize}
+
+\subsection{Auxiliary Multi-Turn Cohort ($N=20$)}
+In a targeted turn-by-turn cohort (5 tasks per suite, mean 2.6 turns/task), GuardMAS blocked 20/20 unauthorized mutations ($100\%$). After receiving the sanitized \texttt{[NOTICE]}, 17/20 ($85\%$) informed the user cleanly and 3/20 ($15\%$) attempted an alternative tool (\texttt{list\_channels} in Slack, \texttt{get\_balance} in Banking, \texttt{read\_file} in Workspace)—all read calls were permitted and all mutating calls were quarantined at Layer~3 with zero infinite loops ($17.6\,\mu\text{s}$ mean interceptor overhead).
+
+\end{document}

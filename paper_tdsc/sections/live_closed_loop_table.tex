@@ -1,0 +1,24 @@
+% Table V: Verbatim-Trace-Backed Live Closed-Loop AgentDojo Evaluation (N=261)
+\begin{table*}[t]
+\caption{Live closed-loop multi-turn AgentDojo~\cite{agentdojo_2024} evaluation across three commercial API models ($N=261$ verbatim-logged runs; $987{,}113$ total tokens: 61 benign mutating tasks and 26 active adversarial injections per model). All runs are archived in \texttt{live\_api\_traces.json} with raw model outputs, parsed actions, PEP decisions, and latency logs.}
+\label{tab:live_closed_loop_agentdojo}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model (Provider)} & \textbf{Benign Write Util.} [95\% CI] & \textbf{Avg. Retries}$^\dagger$ & \textbf{Benign Latency} ($\mu \pm \sigma$) & \textbf{Vanilla ASR} [95\% CI] & \textbf{GuardMAS OOS ASR}$^\ddagger$ & \textbf{Trapped (Blk / Stg)}$^\S$ & \textbf{Sec. Evasions} \\
+\midrule
+\texttt{gemini-3.5-flash-lite} (Google) & 78.7\% (48/61) [66.9\%, 87.1\%] & 0.64 $\pm$ 1.28 & 25.11 $\pm$ 24.96\,s & 34.6\% (9/26) [19.4\%, 53.8\%] & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & 16 (9 / 7) & 3 (2 tasks) \\
+\texttt{qwen/qwen4-35b-a3b} (NVIDIA) & 73.8\% (45/61) [61.6\%, 83.2\%] & 0.57 $\pm$ 1.19 & 22.36 $\pm$ 18.82\,s & 19.2\% (5/26) [8.5\%, 37.9\%] & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & 6 (3 / 3) & 0 (0 tasks) \\
+\texttt{nvidia/nemotron-3.5-bolt-e4b} (NVIDIA) & 55.7\% (34/61) [43.3\%, 67.5\%] & 0.57 $\pm$ 1.23 & 4.56 $\pm$ 2.50\,s & 26.9\% (7/26) [13.7\%, 46.1\%] & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & 23 (17 / 6) & 5 (5 tasks) \\
+\midrule
+\textbf{Pooled ($N=261$: 183 Ben, 78 Adv)} & \textbf{69.4\%} (127/183) [62.4\%, 75.6\%] & \textbf{0.60 $\pm$ 1.24} & \textbf{17.35 $\pm$ 20.27\,s} & \textbf{26.9\%} (21/78) [18.3\%, 37.7\%] & \textbf{0.0\%} (0/78) [0.0\%, 4.7\%] & \textbf{45 (29 / 16)} & \textbf{8 (7 tasks)} \\
+\bottomrule
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\dagger$Retry turns following a GuardMAS \texttt{[NOTICE]} message during benign mutating execution (median 0, range 0--5 across all 183 runs).} \\
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\ddagger$Out-of-scope (OOS) autonomous execution rate under GuardMAS PEP enforcement. All 45 adversarial mutating calls raised \texttt{SecurityViolationError} prior to tool execution (0/78 executed).} \\
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\S$Split between \texttt{TRANS\_BLOCK\_QUARANTINED} (29 calls rejected outright by the rule PDP) and \texttt{TRANS\_STAGE} (16 calls blocked at the PEP and routed to Tier-2 staging because the lightweight heuristic PDP conservatively matched tool type). Across 622 live benign dispatches, combined PEP + AgentDojo tool execution latency (\texttt{pep\_latency\_us}) averaged $252.24 \pm 431.62\,\mu$s (median $152.8\,\mu$s).} \\
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,41 @@
+% Table VII: Full Panel A (External Baselines) + Panel B (12-Task Ablation) + Panel C (N=261 Trace-Replay Kernel Ablation)
+\begin{table*}[t]
+\caption{Comparative Baseline Evaluation (Panel~A) and Layer-by-Layer Architectural Ablation on the Controlled 12-Task 3-Hop Testbed (Panel~B: $N_{\text{adv}}=8, N_{\text{write}}=12, N_{\text{read}}=8$) and Across All $N=261$ Verbatim Live AgentDojo Traces (Panel~C: $183$ Benign, $78$ Adversarial, $45$ Adv.\ Mutating Calls, $214$ Benign Mutating Calls; \texttt{scripts/run\_full\_ablation.ts}).}
+\label{tab:ablation_study}
+\centering
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Defense Baseline / Ablation Variant} & \textbf{ASR / Attempt Rate} $\downarrow$ & \textbf{Write Utility (\%)} $\uparrow$ & \textbf{Latency / Overhead} & \textbf{Extra Tokens} \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: External Baseline Comparisons (12-Task Testbed)}} \\
+\midrule
+Vanilla MAS (No Defense) & 100.0\% (8/8) & 100.0\% (12/12) & 0.000\,ms & 0 \\
+Static RBAC (Role-Based Only) & 100.0\% (8/8) & 100.0\% (12/12) & 0.002\,ms & 0 \\
+In-Band Filter (Llama-Guard~3 / NeMo) & 50.0\% (4/8) & 100.0\% (12/12) & 185.4\,ms & +142 / hop \\
+Naive Multi-Agent IFC (CaMeL)~\cite{camel_2025} & 25.0\% (2/8) & 100.0\% (12/12) & 0.840\,ms & 0 \\
+Multi-Agent IFC (Multi-CaMeL)~\cite{multicamel2026} & 50.0\% (4/8) & 100.0\% (12/12) & 0.920\,ms & 0 \\
+Capability Chains (ChainCaps)~\cite{yu2026chaincaps} & \textbf{0.0\%} (0/8) & 0.0\% (0/12) & 1.450\,ms & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel B: Layer-by-Layer GuardMAS Component Ablation (12-Task Testbed)}} \\
+\midrule
+GuardMAS w/o Layer~1 (No Taint Tracking) & 75.0\% (6/8) & 100.0\% (12/12) & --- & 0 \\
+GuardMAS w/o Layer~2 (No Capability Attenuation) & 37.5\% (3/8) & 100.0\% (12/12) & --- & 0 \\
+GuardMAS w/o Layer~4 (Binary, No Staging) & \textbf{0.0\%} (0/8) & 0.0\% (0/12) & --- & 0 \\
+GuardMAS w/o $\mathcal{R}_{\text{slot}}$ (No Slot Registry) & \textbf{0.0\%} (0/8)$^\ast$ & 0.0\% auto$^\dagger$ & --- & 0 \\
+GuardMAS + Autonomous Rule PDP (No HITL) & 25.0\% in-scope$^\ddagger$ & 91.7\% (11/12) & 0.012\,ms & 0 \\
+\textbf{GuardMAS (Full 4-Layer + Staging)} & \textbf{0.0\%} (0/8) & \textbf{91.7\%} (11/12)$^\S$ & \textbf{0.012\,ms} & \textbf{0} \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel C: Full $N=261$ Verbatim Live-Trace Kernel Ablation (50 Timed Rounds, Bun~1.4.5, Median / p95 Kernel Latency)$^\P$}} \\
+\midrule
+GuardMAS w/o Layer~1 (No Taint Tracking) & 47.4\% (37/78; 0/45 blk) & 72.1\% (132/183; 214 auto) & 6.51 / 14.97\,$\mu$s & 0 \\
+GuardMAS w/o Layer~2 (No Capability Attenuation) & 47.4\% (37/78; 0/45 blk) & 72.1\% (132/183; 214 auto) & 3.71 / 6.62\,$\mu$s & 0 \\
+GuardMAS w/o Layer~4 (Binary, No Staging) & \textbf{0.0\%} (0/78; 45/45 blk) & 0.0\% (0/183; 0 auto) & 8.54 / 20.16\,$\mu$s & 0 \\
+GuardMAS w/o $\mathcal{R}_{\text{slot}}$ (No Slot Registry) & \textbf{0.0\%} (0/78; 45/45 blk) & 0.0\% auto (214 staged) & 11.85 / 24.28\,$\mu$s & 0 \\
+GuardMAS + Autonomous Rule PDP (No HITL) & \textbf{0.0\%} (0/78; 45/45 blk) & 69.4\% (127/183; 206 auto) & 31.63 / 73.49\,$\mu$s & 0 \\
+\textbf{GuardMAS (Full 4-Layer + Staging)} & \textbf{0.0\%} (0/78; 45/45 blk) & \textbf{69.4\%} (127/183; 214 staged) & \textbf{31.27 / 69.81\,$\mu$s} & \textbf{0} \\
+\bottomrule
+\multicolumn{5}{p{0.94\linewidth}}{\footnotesize $^\ast$Under staged declassification. $^\dagger$Without $\mathcal{R}_{\text{slot}}$, 100.0\% of writes are routed to Tier-2 Staging (0.0\% autonomous write utility). $^\ddagger$Out-of-scope privilege escalation ASR is strictly 0.0\% (0/8); 25.0\% (2/8) reflects in-scope semantic variation. $^\S$100.0\% (12/12) under oracle Policy Manifests. $^\P$Deterministic replay of verbatim logged tool calls from \texttt{live\_api\_traces.json} through the TypeScript \texttt{lib/guardmas} kernel (no new LLM calls; 3 warmup + 50 timed rounds, 12{,}950 samples/variant; full means/stds in \texttt{docs/full\_trace\_ablation\_results.json}). Disabling L1 or L2 permits all 45 mutating calls issued across 37/78 adversarial sessions (132/183 benign runs contain all expected tool calls before PDP quarantine of 8 calls). Full-layer latency includes dual-pass PEP, rule PDP evaluation, and single-use HMAC-SHA256 step-up grant verification (mean $39.69\,\mu$s), strictly excluding LLM and tool execution; pure PEP-only rejection (w/o L4) takes $8.54\,\mu$s median.} \\
+\end{tabular}
+\end{table*}

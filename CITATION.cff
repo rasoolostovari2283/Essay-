@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use GuardMAS or its benchmark traces, please cite this work."
+title: "GuardMAS: A Runtime Capability-Attenuated Taint Tracking Framework to Prevent Cascading Prompt Injection in Multi-Agent Systems"
+type: software
+authors:
+  - family-names: "Ostovari"
+    given-names: "Rasool"
+    email: "rasool.ostovari@hafez.shirazu.ac.ir"
+    affiliation: "Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran; National Elites Foundation of Iran"
+repository-code: "https://github.com/rasoolostovari2283/Essay-"
+doi: "10.5281/zenodo.25393658"
+url: "https://doi.org/10.5281/zenodo.25393658"
+license: MIT
+keywords:
+  - multi-agent systems
+  - prompt injection
+  - runtime security
+  - information flow control
+  - capability attenuation
+  - LLM safety

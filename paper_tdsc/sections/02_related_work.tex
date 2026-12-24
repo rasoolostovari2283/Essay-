@@ -1,0 +1,27 @@
+\section{Related Work}
+\textbf{Indirect Prompt Injection and Benchmarks.} IPI embeds adversarial instructions inside external data retrieved by agents~\cite{agentdojo_2024}. Benchmarks such as \textbf{AgentDojo}~\cite{agentdojo_2024} and \textbf{MultiAgentDojo}~\cite{multicamel2026} expose high attack success rates across banking, workspace, travel, and messaging suites. Model-level defenses—including masked re-execution (\textbf{MELON}~\cite{zhu2025melon}) and causal attribution (\textbf{AttriGuard}~\cite{attriguard2026})—lower ASR but incur extra inference passes or remain probabilistic under multi-hop adaptation.
+
+\textbf{Taint Tracking and Capability Systems.} Deterministic monitors enforce policies outside neural weights. \textbf{CaMeL}~\cite{camel_2025} isolates single-agent control/data flows inside a custom interpreter; \textbf{Multi-CaMeL}~\cite{multicamel2026} splits inter-agent channels to mitigate boundary laundering. \textbf{ChainCaps}~\cite{yu2026chaincaps} enforces monotonic authority attenuation over tool compositions, \textbf{CapAgent}~\cite{capagent2026} introduces Macaroon-style purpose-bound tokens, and \textbf{NeuroTaint}~\cite{neurotaint_2026} and \textbf{APEX}~\cite{apex2026} track explicit and implicit provenance. However, as Table~\ref{tab:related_comparison} shows, prior frameworks do not pair monotonic multi-agent containment with risk-stratified action staging to address the utility--fatigue trade-off~\cite{fatigue2026}: tainted writes are either dropped outright or escalated verbatim to operators.
+
+\begin{table*}[t]
+\centering
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{6pt}
+\caption{Architectural comparison of GuardMAS against state-of-the-art runtime defenses (2025--2026).}
+\label{tab:related_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Framework} & \textbf{Dynamic Taint / Provenance} & \textbf{Monotonic Capability Atten.} & \textbf{Multi-Agent Boundary} & \textbf{Action Staging / Diff Compression} & \textbf{Primary Evaluation Suite} \\
+\midrule
+CaMeL~\cite{camel_2025} & \checkmark (Interpreter) & \checkmark (Policy-based) & $\times$ (Single-Agent) & $\times$ (Hard Block / Prompt) & AgentDojo \\
+Multi-CaMeL~\cite{multicamel2026} & \checkmark (Cross-Agent) & \checkmark (Channel Split) & \checkmark (Hierarchical) & $\times$ & MultiAgentDojo \\
+ChainCaps~\cite{yu2026chaincaps} & \checkmark (Explicit Flow) & \checkmark (Authority Budget) & Partial (MCP Chains) & $\times$ (One-Time Token) & Custom Stress Suite \\
+CapAgent~\cite{capagent2026} & \checkmark (Source-to-Sink) & \checkmark (Macaroon Tokens) & \checkmark (Delegation) & $\times$ & Governance Benchmark \\
+NeuroTaint~\cite{neurotaint_2026} & \checkmark (Explicit \& Implicit) & $\times$ (Audit Layer) & \checkmark (Multi-Framework) & $\times$ & TaintBench \\
+\midrule
+\textbf{GuardMAS (Ours)} & \checkmark (Context Taint) & \checkmark (Monotonic Caps) & \checkmark (Inter-Agent Bus) & \textbf{\checkmark (Folded $\le$35w Buffer)} & \textbf{AgentDojo + Live $N$=261} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

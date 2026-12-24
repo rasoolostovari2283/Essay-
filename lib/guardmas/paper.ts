@@ -51,7 +51,12 @@ export interface BibEntry {
   year: string;
 }
 
+export type PaperVariant = "full" | "tdsc";
+
 export interface ParsedPaper {
+  variant: PaperVariant;
+  variantLabel: string;
+  estimatedPages: string;
   title: string;
   author: string;
   affiliation: string;
@@ -64,10 +69,11 @@ export interface ParsedPaper {
   sectionCount: number;
   updatedAtIso: string;
   overleafZipUrl: string;
+  overleafZipName: string;
 }
 
-function paperRoot(): string {
-  return path.join(process.cwd(), "paper");
+function paperRoot(variant: PaperVariant = "full"): string {
+  return path.join(process.cwd(), variant === "tdsc" ? "paper_tdsc" : "paper");
 }
 
 function stripLatexComments(src: string): string {
@@ -150,6 +156,8 @@ function cleanLatexText(raw: string): string {
     .replace(/\\\}/g, "}")
     .replace(/\\,/g, " ")
     .replace(/\\;/g, " ")
+    .replace(/(?<!\\)\\ /g, " ")
+    .replace(/\\allowbreak\s*/g, "")
     .replace(/\\!/g, "")
     .replace(/~/g, " ")
     .replace(/---/g, "—")
@@ -208,6 +216,7 @@ function cleanLatexText(raw: string): string {
     .replace(/\^\s*([†‡*§])/g, "$1")
     .replace(/\\footnote\{([^}]+)\}/g, " ($1)")
     .replace(/\\url\{([^}]+)\}/g, "$1")
+    .replace(/\\IEEEPARstart\{([^}]+)\}\{([^}]+)\}/g, "$1$2")
     .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
     .replace(/\{\s*\}/g, "")
     .replace(/[{}]/g, "")
@@ -291,7 +300,15 @@ function parseInline(
       const code = matchCmd("texttt");
       if (code) {
         flush();
-        tokens.push({ type: "code", value: code[0].replace(/\\_/g, "_").replace(/\\\{/g, "{").replace(/\\\}/g, "}").replace(/\\~/g, "~") });
+        tokens.push({
+          type: "code",
+          value: code[0]
+            .replace(/\\allowbreak\s*/g, "")
+            .replace(/\\_/g, "_")
+            .replace(/\\\{/g, "{")
+            .replace(/\\\}/g, "}")
+            .replace(/\\~/g, "~"),
+        });
         i = code[1];
         continue;
       }
@@ -505,8 +522,8 @@ function parseListItems(block: string, bibMap: Map<string, number>, refMap: Map<
     .filter((toks) => toks.length > 0);
 }
 
-export function loadParsedPaper(): ParsedPaper {
-  const root = paperRoot();
+export function loadParsedPaper(variant: PaperVariant = "full"): ParsedPaper {
+  const root = paperRoot(variant);
   const mainTex = stripLatexComments(fs.readFileSync(path.join(root, "main.tex"), "utf8"));
   const bibRaw = fs.readFileSync(path.join(root, "references.bib"), "utf8");
   const allBib = parseBib(bibRaw);
@@ -522,16 +539,28 @@ export function loadParsedPaper(): ParsedPaper {
   const absBody = absMatch ? absMatch[1] : absRaw;
 
   // Assemble document body in exact main.tex order
-  const bodyOrder = [
-    "sections/01_introduction.tex",
-    "sections/02_related_work.tex",
-    "sections/03_threat_model.tex",
-    "sections/04_methodology.tex",
-    "sections/05_experiments.tex",
-    "__SECTION_RESULTS__",
-    "sections/06_results.tex",
-    "sections/07_conclusion.tex",
-  ];
+  // Note: paper_tdsc/sections/06_results.tex includes its own \section{Results and Discussion}
+  const bodyOrder =
+    variant === "tdsc"
+      ? [
+          "sections/01_introduction.tex",
+          "sections/02_related_work.tex",
+          "sections/03_threat_model.tex",
+          "sections/04_methodology.tex",
+          "sections/05_experiments.tex",
+          "sections/06_results.tex",
+          "sections/07_conclusion.tex",
+        ]
+      : [
+          "sections/01_introduction.tex",
+          "sections/02_related_work.tex",
+          "sections/03_threat_model.tex",
+          "sections/04_methodology.tex",
+          "sections/05_experiments.tex",
+          "__SECTION_RESULTS__",
+          "sections/06_results.tex",
+          "sections/07_conclusion.tex",
+        ];
 
   let combined = "";
   let latestMtime = 0;
@@ -825,10 +854,18 @@ export function loadParsedPaper(): ParsedPaper {
     }
   }
 
+  const isTdsc = variant === "tdsc";
   return {
+    variant,
+    variantLabel: isTdsc
+      ? "IEEE TDSC Compact Draft (≤12p + supplementary.tex)"
+      : "Full Manuscript (~18p · arXiv / C&S)",
+    estimatedPages: isTdsc ? "≤12 pages target (journal)" : "~18 pages (full)",
     title,
     author: "Rasool Ostovari",
-    affiliation: "Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran · National Elites Foundation of Iran",
+    affiliation: isTdsc
+      ? "Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran"
+      : "Department of Computer Science and Engineering, Shiraz University, International Division, Shiraz, Iran · National Elites Foundation of Iran",
     email: "rasool.ostovari@hafez.shirazu.ac.ir",
     keywords,
     abstract,
@@ -837,6 +874,11 @@ export function loadParsedPaper(): ParsedPaper {
     tableCount: tblNum,
     sectionCount: secNum,
     updatedAtIso: latestMtime ? new Date(latestMtime).toISOString() : new Date().toISOString(),
-    overleafZipUrl: "/paper/GuardMAS_Overleaf_Package.zip",
+    overleafZipUrl: isTdsc
+      ? "/paper/GuardMAS_TDSC_Overleaf_Package.zip"
+      : "/paper/GuardMAS_Overleaf_Package.zip",
+    overleafZipName: isTdsc
+      ? "GuardMAS_TDSC_Overleaf_Package.zip"
+      : "GuardMAS_Overleaf_Package.zip",
   };
 }
