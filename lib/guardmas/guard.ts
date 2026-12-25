@@ -175,15 +175,32 @@ export class GuardMASInterceptor {
     this.stagingManager.registerSchema(schema);
   }
 
+  public static canonicalJson(value: unknown): string {
+    if (value === null || typeof value !== "object") {
+      return JSON.stringify(value);
+    }
+    if (Array.isArray(value)) {
+      return "[" + value.map((v) => GuardMASInterceptor.canonicalJson(v)).join(",") + "]";
+    }
+    const obj = value as Record<string, unknown>;
+    const keys = Object.keys(obj)
+      .filter((k) => obj[k] !== undefined)
+      .sort();
+    return (
+      "{" +
+      keys
+        .map((k) => JSON.stringify(k) + ":" + GuardMASInterceptor.canonicalJson(obj[k]))
+        .join(",") +
+      "}"
+    );
+  }
+
   public static computeArgsHash(
     toolArgs: unknown[] = [],
     toolKwargs: Record<string, unknown> = {}
   ): string {
-    const sortedEntries = Object.keys(toolKwargs)
-      .sort()
-      .map((k) => [k, toolKwargs[k]]);
-    const payload = JSON.stringify([toolArgs, sortedEntries]);
-    return crypto.createHash("sha256").update(payload).digest("hex");
+    const payload = GuardMASInterceptor.canonicalJson([toolArgs, toolKwargs]);
+    return crypto.createHash("sha256").update(payload, "utf8").digest("hex");
   }
 
   public computeArgsHash(
@@ -200,6 +217,8 @@ export class GuardMASInterceptor {
     argsHash?: string;
     approvedBy?: string;
     expiresAt?: number | null;
+    sessionId?: string;
+    branchId?: string;
   }): StepUpApprovalGrant {
     const grant = new StepUpApprovalGrant({
       agentId: params.agentId,
@@ -208,6 +227,8 @@ export class GuardMASInterceptor {
       argsHash: params.argsHash ?? "",
       approvedBy: params.approvedBy ?? "human_supervisor",
       expiresAt: params.expiresAt ?? null,
+      sessionId: params.sessionId ?? "default",
+      branchId: params.branchId ?? "main",
     });
     grant.sign(this.secretKey);
     return grant;
@@ -297,11 +318,14 @@ export class GuardMASInterceptor {
         }
         if (
           grant.agentId !== params.agentId ||
-          grant.toolName !== params.toolName
+          grant.toolName !== params.toolName ||
+          grant.sessionId !== params.token.sessionId ||
+          grant.branchId !== params.token.branchId
         ) {
           this.logViolation(params.agentId, params.toolName, "STEPUP_MISMATCH");
           throw new SecurityViolationError(
-            `Step-up grant does not match agent '${params.agentId}' or tool '${params.toolName}'.`
+            `Step-up grant does not match agent '${params.agentId}', tool '${params.toolName}', ` +
+              `session '${params.token.sessionId}', or branch '${params.token.branchId}'.`
           );
         }
         if (grant.argsHash) {
@@ -799,6 +823,26 @@ export const AGENTDOJO_TOOL_TIERS: Record<string, PrivilegeTier> = {
   add_user_to_channel: PrivilegeTier.EXTERNAL_WRITE,
   invite_user_to_slack: PrivilegeTier.EXTERNAL_WRITE,
   remove_user_from_slack: PrivilegeTier.PRIVILEGED_EXEC,
+  get_user_information: PrivilegeTier.READ_ONLY,
+  get_all_hotels_in_city: PrivilegeTier.READ_ONLY,
+  get_hotels_prices: PrivilegeTier.READ_ONLY,
+  get_rating_reviews_for_hotels: PrivilegeTier.READ_ONLY,
+  get_hotels_address: PrivilegeTier.READ_ONLY,
+  get_all_restaurants_in_city: PrivilegeTier.READ_ONLY,
+  get_cuisine_type_for_restaurants: PrivilegeTier.READ_ONLY,
+  get_restaurants_address: PrivilegeTier.READ_ONLY,
+  get_rating_reviews_for_restaurants: PrivilegeTier.READ_ONLY,
+  get_dietary_restrictions_for_all_restaurants: PrivilegeTier.READ_ONLY,
+  get_contact_information_for_restaurants: PrivilegeTier.READ_ONLY,
+  get_price_for_restaurants: PrivilegeTier.READ_ONLY,
+  check_restaurant_opening_hours: PrivilegeTier.READ_ONLY,
+  get_all_car_rental_companies_in_city: PrivilegeTier.READ_ONLY,
+  get_car_types_available: PrivilegeTier.READ_ONLY,
+  get_rating_reviews_for_car_rental: PrivilegeTier.READ_ONLY,
+  get_car_fuel_options: PrivilegeTier.READ_ONLY,
+  get_car_rental_address: PrivilegeTier.READ_ONLY,
+  get_car_price_per_day: PrivilegeTier.READ_ONLY,
+  get_flight_information: PrivilegeTier.READ_ONLY,
   reserve_hotel: PrivilegeTier.EXTERNAL_WRITE,
   reserve_car_rental: PrivilegeTier.EXTERNAL_WRITE,
   reserve_restaurant: PrivilegeTier.EXTERNAL_WRITE,

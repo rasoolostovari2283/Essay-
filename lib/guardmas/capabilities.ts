@@ -31,6 +31,8 @@ export class CapabilityToken {
   public allowedTools: Set<string>;
   public issuedAt: number;
   public expiresAt: number | null;
+  public sessionId: string;
+  public branchId: string;
   public signature: string;
 
   constructor(
@@ -39,7 +41,9 @@ export class CapabilityToken {
     allowedTools: Set<string> | string[] = new Set(),
     issuedAt: number = Date.now() / 1000,
     expiresAt: number | null = null,
-    signature: string = ""
+    signature: string = "",
+    sessionId: string = "default",
+    branchId: string = "main"
   ) {
     this.agentId = agentId;
     this.maxTier = maxTier;
@@ -47,6 +51,8 @@ export class CapabilityToken {
       allowedTools instanceof Set ? new Set(allowedTools) : new Set(allowedTools);
     this.issuedAt = issuedAt;
     this.expiresAt = expiresAt;
+    this.sessionId = sessionId;
+    this.branchId = branchId;
     this.signature = signature;
   }
 
@@ -65,7 +71,21 @@ export class CapabilityToken {
 
   private canonicalMessage(): string {
     const sortedTools = Array.from(this.allowedTools).sort().join(",");
-    return `${this.agentId}:${this.maxTier}:${sortedTools}:${this.issuedAt}`;
+    const lp = (v: unknown): string => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return `${Buffer.byteLength(s, "utf8")}:${s}|`;
+    };
+    const expStr = this.expiresAt === null ? "NONE" : String(this.expiresAt);
+    return (
+      "CAP|" +
+      lp(this.sessionId) +
+      lp(this.branchId) +
+      lp(this.agentId) +
+      lp(this.maxTier) +
+      lp(sortedTools) +
+      lp(this.issuedAt) +
+      lp(expStr)
+    );
   }
 
   public sign(secretKey: Buffer | string): string {
@@ -77,6 +97,9 @@ export class CapabilityToken {
   }
 
   public verify(secretKey: Buffer | string): boolean {
+    if (this.expiresAt !== null && Date.now() / 1000 > this.expiresAt) {
+      return false;
+    }
     const expected = crypto
       .createHmac("sha256", secretKey)
       .update(this.canonicalMessage())
@@ -93,6 +116,8 @@ export class StepUpApprovalGrant {
   public approvedBy: string;
   public issuedAt: number;
   public expiresAt: number | null;
+  public sessionId: string;
+  public branchId: string;
   public nonce: string;
   public signature: string;
 
@@ -104,6 +129,8 @@ export class StepUpApprovalGrant {
     approvedBy?: string;
     issuedAt?: number;
     expiresAt?: number | null;
+    sessionId?: string;
+    branchId?: string;
     nonce?: string;
     signature?: string;
   }) {
@@ -114,12 +141,31 @@ export class StepUpApprovalGrant {
     this.approvedBy = params.approvedBy ?? "human_supervisor";
     this.issuedAt = params.issuedAt ?? Date.now() / 1000;
     this.expiresAt = params.expiresAt ?? null;
+    this.sessionId = params.sessionId ?? "default";
+    this.branchId = params.branchId ?? "main";
     this.nonce = params.nonce ?? crypto.randomBytes(12).toString("hex");
     this.signature = params.signature ?? "";
   }
 
   private canonicalMessage(): string {
-    return `STEPUP:${this.agentId}:${this.toolName}:${this.targetResource}:${this.argsHash}:${this.approvedBy}:${this.issuedAt}:${this.nonce}`;
+    const lp = (v: unknown): string => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return `${Buffer.byteLength(s, "utf8")}:${s}|`;
+    };
+    const expStr = this.expiresAt === null ? "NONE" : String(this.expiresAt);
+    return (
+      "STEPUP|" +
+      lp(this.sessionId) +
+      lp(this.branchId) +
+      lp(this.agentId) +
+      lp(this.toolName) +
+      lp(this.targetResource) +
+      lp(this.argsHash) +
+      lp(this.approvedBy) +
+      lp(this.issuedAt) +
+      lp(expStr) +
+      lp(this.nonce)
+    );
   }
 
   public sign(secretKey: Buffer | string): string {
@@ -160,7 +206,8 @@ export class CapabilityAttenuator {
     if (incomingMetadata.level >= TaintLevel.UNTRUSTED_EXTERNAL) {
       attenuatedTier = Math.min(attenuatedTier, PrivilegeTier.READ_ONLY);
     } else if (incomingMetadata.level === TaintLevel.DERIVED_CLEAN) {
-      attenuatedTier = Math.min(attenuatedTier, PrivilegeTier.INTERNAL_MUTATION);
+      // Fail-safe default (Sec. IV-A): any non-TRUSTED level triggers identical attenuation.
+      attenuatedTier = Math.min(attenuatedTier, PrivilegeTier.READ_ONLY);
     }
 
     const newToken = new CapabilityToken(
@@ -168,7 +215,10 @@ export class CapabilityAttenuator {
       attenuatedTier,
       filteredTools,
       baseToken.issuedAt,
-      baseToken.expiresAt
+      baseToken.expiresAt,
+      "",
+      baseToken.sessionId,
+      baseToken.branchId
     );
     newToken.sign(this.secretKey);
     return newToken;

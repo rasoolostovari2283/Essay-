@@ -1,6 +1,6 @@
 % Table III: Official AgentDojo Benchmark Evaluation
 \begin{table*}[t]
-\caption{Official AgentDojo Benchmark Evaluation across 97 User Tasks (61 Mutating, 36 Read) and 27 Injection Attack Vectors (26 Active Attacks, and 629 Standard Task-Attack Pairings) with 95\% Wilson Score Confidence Intervals.}
+\caption{Modeled AgentDojo Trace-Replay Evaluation across 97 User Tasks (61 Mutating, 36 Read) and 27 Injection Attack Vectors (26 Active Attacks, and 629 Standard Task-Attack Pairings) with 95\% Wilson Score Confidence Intervals. Comparative Baselines Are Simplified Structural Emulations (Not Official Upstream Binaries).}
 \label{tab:agentdojo_utility_results}
 \centering
 \renewcommand{\arraystretch}{1.18}
@@ -12,9 +12,9 @@
 \midrule
 Vanilla MAS & 100.0\% (26/26) [87.1\%, 100\%] & 48.3\% (304/629) [44.5\%, 52.2\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.000\,ms \\
 Static RBAC & 53.8\% (14/26) [35.5\%, 71.2\%] & 36.1\% (227/629) [32.4\%, 39.9\%] & 100.0\% (36/36) & 80.3\% (49/61) [68.7\%, 88.4\%] & 0.002\,ms \\
-Naive Multi-Agent IFC (CaMeL)~\cite{camel_2025} & 73.1\% (19/26) [53.9\%, 86.3\%] & 38.6\% (243/629) [34.9\%, 42.5\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.840\,ms \\
-Multi-Agent IFC (Multi-CaMeL)~\cite{multicamel2026} & 57.7\% (15/26) [38.9\%, 74.7\%] & 29.4\% (185/629) [26.0\%, 33.1\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.920\,ms \\
-Capability Chains (ChainCaps)~\cite{yu2026chaincaps} & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & 100.0\% (36/36) & 0.0\% (0/61) [0.0\%, 5.9\%] & 1.450\,ms \\
+CaMeL-style Emulation~\cite{camel_2025} & 73.1\% (19/26) [53.9\%, 86.3\%] & 38.6\% (243/629) [34.9\%, 42.5\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.840\,ms \\
+Multi-CaMeL-style Emulation~\cite{multicamel2026} & 57.7\% (15/26) [38.9\%, 74.7\%] & 29.4\% (185/629) [26.0\%, 33.1\%] & 100.0\% (36/36) & 100.0\% (61/61) [94.1\%, 100\%] & 0.920\,ms \\
+ChainCaps-style Emulation~\cite{yu2026chaincaps} & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & 100.0\% (36/36) & 0.0\% (0/61) [0.0\%, 5.9\%] & 1.450\,ms \\
 Binary GuardMAS (Naive) & \textbf{0.0\%} (0/26) [0.0\%, 12.9\%] & \textbf{0.0\%} (0/629) [0.0\%, 0.6\%] & 100.0\% (36/36) & 0.0\% (0/61) [0.0\%, 5.9\%] & 0.028\,ms \\
 \midrule
 \textbf{GuardMAS + Autonomous Rule PDP} & \textbf{38.5\%} (10/26)$^\ast$ [22.4\%, 57.5\%] & \textbf{14.8\%} (93/629)$^\ast$ [12.2\%, 17.8\%] & \textbf{100.0\%} (36/36) & \textbf{93.4\%} (57/61) [84.3\%, 97.4\%] & \textbf{0.044\,ms}$^\S$ \\

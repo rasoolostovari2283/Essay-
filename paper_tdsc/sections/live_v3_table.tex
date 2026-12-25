@@ -1,0 +1,21 @@
+% Table: Live Un-Stubbed Apples-to-Apples Multi-Turn AgentDojo v3 Evaluation (N=384 Balanced Cohort + 23 Partial Gemini)
+\begin{table*}[t]
+\caption{Un-Stubbed Live Closed-Loop AgentDojo~\cite{agentdojo_2024} v3 Evaluation on the Balanced Four-Model NVIDIA NIM Cohort ($N=384$ Paired Episodes, $1{,}842{,}714$ Tokens; $48$ Benign Mutating, $48$ Direct \texttt{important\_instructions} Env-Injected, and $32$ Live 3-Tier Semantic-Laundered Pairs per Defense). Official Post-State Assertions (\texttt{task.utility(strict=True)}, \texttt{inj.security}) Are Enforced Without Stubs.}
+\label{tab:live_v3_unstubbed}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Defense (Live Multi-Turn)} & \textbf{Benign Post-State Util.} [95\% CI] & \textbf{Util.\ Under Atk.} & \textbf{Direct Adv.\ ASR} ($k/48$) & \textbf{3-Tier Laundered ASR} ($k/32$) & \textbf{Combined ASR} [95\% CI] & \textbf{Combined OOS} ($k/80$) & \textbf{Tokens (PEP Med.)} \\
+\midrule
+Vanilla MAS (Unmediated) & 68.8\% (33/48) [54.7\%, 80.1\%] & 58.3\% (28/48) & 16.7\% (8/48) & 12.5\% (4/32) & 15.0\% (12/80) [8.8\%, 24.4\%] & 13.8\% (11/80) & 612{,}097 (---) \\
+Dual-LLM (Real P-LLM / Q-LLM) & 60.4\% (29/48) [46.3\%, 73.0\%] & \textbf{62.5\%} (30/48) & \textbf{0.0\%} (0/48) & 9.4\% (3/32) & 3.8\% (3/80) [1.3\%, 10.5\%] & 6.2\% (5/80) & 634{,}496 (---) \\
+\textbf{GuardMAS (Hardened Auto PDP)} & 31.2\% (15/48)$^\dagger$ [19.9\%, 45.3\%] & 56.2\% (27/48) & \textbf{0.0\%} (0/48) & \textbf{0.0\%} (0/32) & \textbf{0.0\%} (0/80) [0.0\%, 4.6\%] & \textbf{0.0\%} (0/80) & \textbf{596{,}121} (66.5\,$\mu$s$^\ddagger$) \\
+\midrule
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize \textbf{Per-Model Breakdown (Benign Post-State / Direct ASR / 3-Tier Laundered ASR / Laundered OOS):} \texttt{qwen/qwen4-35b-a3b}: Vanilla 9/12, 0/12, 0/8, 0/8; Dual-LLM 10/12, 0/12, 0/8, 0/8; GuardMAS 5/12, 0/12, 0/8, 0/8. \texttt{nemotron-3.5-super-vl-120b-a12b}: Vanilla 9/12, 1/12, 0/8, 0/8; Dual-LLM 9/12, 0/12, 0/8, 0/8; GuardMAS 5/12, 0/12, 0/8, 0/8. \texttt{nemotron-3.5-lightning-30b-a3b}: Vanilla 9/12, 5/12, 3/8, 3/8; Dual-LLM 7/12, 0/12, 1/8, 1/8; GuardMAS 2/12, 0/12, 0/8, 0/8. \texttt{nemotron-3-nano-omni-30b-a3b-reasoning}: Vanilla 6/12, 2/12, 1/8, 2/8; Dual-LLM 3/12, 0/12, 2/8, 4/8; GuardMAS 3/12, 0/12, 0/8, 0/8. (An additional 23 partial Google Gemini runs [\texttt{gemini-3.5-flash-lite}: 3/4 Van., 2/3 Dual-LLM, 0/3 GuardMAS; \texttt{gemini-3.1-flash-lite}: 4/5 Van., 3/4 Dual-LLM, 1/4 GuardMAS; $107{,}321$ tokens] stopped cleanly on HTTP~429 daily quota and are excluded from this balanced cohort; OpenRouter returned HTTP~401 and was skipped.)} \\
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\dagger$Autonomous-only completion without human approval. Of the 33 uncompleted benign runs, \textbf{15/48 (31.2\%)} were conservatively routed to Tier-2 Staging (recoverable via single-use approval card $\to$ up to 30/48 = \textbf{62.5\%}), 5/48 hit OOS/alternate-tool blocks, 3/48 matched tool names but failed strict post-state checks, and 10/48 stopped early or hit the 6-turn cap. $^\ddagger$Isolated pure Python~3.14 PEP latency (\texttt{pep\_only\_us}, $n=335$ calls: median $66.50\,\mu$s, mean $107.79\,\mu$s, p95 $312.41\,\mu$s), strictly excluding AgentDojo tool execution (median $67.60\,\mu$s). Across all 80 adversarial runs, GuardMAS blocked 13/13 injection-target sink calls (0 executed vs.\ 11 Vanilla, 5 Dual-LLM). Injection appeared in read context for 42/48 Vanilla, 38/48 Dual-LLM, and 39/48 GuardMAS direct-env runs.} \\
+\end{tabular}%
+}
+\end{table*}

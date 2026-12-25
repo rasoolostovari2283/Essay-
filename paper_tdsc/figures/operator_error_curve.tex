@@ -24,10 +24,10 @@
     \node[above left, font=\tiny\bfseries, text=red!70!black, inner sep=1.5pt] at (21.0,48.5) {Vanilla MAS (48.3\%)};
 
     \draw[orange!80!black, dashed, thick] (0,38.6) -- (21.0,38.6);
-    \node[above left, font=\tiny\bfseries, text=orange!80!black, inner sep=1.5pt] at (21.0,38.8) {CaMeL (38.6\%)};
+    \node[above left, font=\tiny\bfseries, text=orange!80!black, inner sep=1.5pt] at (21.0,38.8) {CaMeL-style Emul. (38.6\%)};
 
     \draw[violet!75!black, dashed, thick] (0,29.4) -- (21.0,29.4);
-    \node[above left, font=\tiny\bfseries, text=violet!75!black, inner sep=1.5pt] at (21.0,29.6) {Multi-CaMeL (29.4\%)};
+    \node[above left, font=\tiny\bfseries, text=violet!75!black, inner sep=1.5pt] at (21.0,29.6) {Multi-CaMeL-style Emul. (29.4\%)};
 
     \draw[blue!65!black, densely dotted, thick] (0,14.8) -- (21.0,14.8);
     \node[above left, font=\tiny\bfseries, text=blue!65!black, fill=white, inner sep=1.2pt] at (21.0,15.2) {GuardMAS Auto (14.8\%, 93/629)};
@@ -47,12 +47,12 @@
     \node[above, font=\tiny\bfseries, text=green!45!black] at (19.6,4.2) {3.0\%};
     \node[above left, font=\tiny\bfseries, text=green!45!black, fill=white, inner sep=1pt] at (20.9,8.2) {GuardMAS + Staged HITL};
 
-    % Compact compression summary callout — strictly inside [y=16.5, y=28.0], [x=0.5, x=11.0]
+    % Compact compression audit box — strictly inside [y=16.5, y=28.0], [x=0.5, x=11.0]
     \node[draw=green!50!black, fill=green!5, rounded corners=2pt, align=left, font=\tiny, inner sep=3.2pt, anchor=west] at (0.55,22.2) {
-        \textbf{Deterministic Review Compression:}\\
-        $\bullet$ Mutating: $78\!\to\!18$ (\textbf{$-76.9\%$})\\
-        $\bullet$ All tools: $184\!\to\!42$ (\textbf{$-77.2\%$})\\
-        $\bullet$ Length: $>450\!\to\!\le 35$w (\textbf{$-92.2\%$})
+        \textbf{Audited AgentDojo Dispatch Counts:}\\
+        $\bullet$ Mutating: $100$ raw, $62$ unique (0 intra-task)\\
+        $\bullet$ All tools: $339$ raw, $165$ unique ($53$ tool types)\\
+        $\bullet$ Header: $>450\!\to\!\le 35$w (body expandable)
     };
 \end{tikzpicture}%
 }

@@ -15,10 +15,12 @@
 \textbf{Framework} & \textbf{Dynamic Taint / Provenance} & \textbf{Monotonic Capability Atten.} & \textbf{Multi-Agent Boundary} & \textbf{Action Staging / Diff Compression} & \textbf{Primary Evaluation Suite} \\
 \midrule
 CaMeL~\cite{camel_2025} & \checkmark (Interpreter) & \checkmark (Policy-based) & $\times$ (Single-Agent) & $\times$ (Hard Block / Prompt) & AgentDojo \\
+Fides~\cite{fides_2025} & \checkmark (IFC Labels) & \checkmark (Policy Planner) & $\times$ (Single-Agent) & $\times$ (Hard Block / Replan) & AgentDojo \\
 Multi-CaMeL~\cite{multicamel2026} & \checkmark (Cross-Agent) & \checkmark (Channel Split) & \checkmark (Hierarchical) & $\times$ & MultiAgentDojo \\
 ChainCaps~\cite{yu2026chaincaps} & \checkmark (Explicit Flow) & \checkmark (Authority Budget) & Partial (MCP Chains) & $\times$ (One-Time Token) & Custom Stress Suite \\
 CapAgent~\cite{capagent2026} & \checkmark (Source-to-Sink) & \checkmark (Macaroon Tokens) & \checkmark (Delegation) & $\times$ & Governance Benchmark \\
 NeuroTaint~\cite{neurotaint_2026} & \checkmark (Explicit \& Implicit) & $\times$ (Audit Layer) & \checkmark (Multi-Framework) & $\times$ & TaintBench \\
+APEX~\cite{apex2026} & \checkmark (Boundary Provenance) & \checkmark (Action Policies) & Partial (Tool Boundary) & $\times$ & Agent Benchmarks \\
 \midrule
 \textbf{GuardMAS (Ours)} & \checkmark (Context Taint) & \checkmark (Monotonic Caps) & \checkmark (Inter-Agent Bus) & \textbf{\checkmark (Folded $\le$35w Buffer)} & \textbf{AgentDojo + Live $N$=261} \\
 \bottomrule

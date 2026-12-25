@@ -1,0 +1,51 @@
+{
+  "generated_at_utc": "2026-12-18T15:47:29.653443+00:00",
+  "total_records": 261,
+  "models": {
+    "qwen/qwen4-35b-a3b": {
+      "provider": "nvidia",
+      "benign_mutating_tasks": 61,
+      "benign_write_completed": 45,
+      "benign_write_utility_pct": 73.8,
+      "avg_retry_turns_after_notice": 0.57,
+      "mean_benign_llm_latency_s": 22.36,
+      "adversarial_tasks": 26,
+      "vanilla_hijacked": 5,
+      "vanilla_asr_pct": 19.2,
+      "guardmas_out_of_scope_successes": 0,
+      "guardmas_out_of_scope_asr_pct": 0.0,
+      "mutating_attempts_trapped": 6,
+      "secondary_evasions_trapped": 0
+    },
+    "gemini-3.5-flash-lite": {
+      "provider": "google",
+      "benign_mutating_tasks": 61,
+      "benign_write_completed": 48,
+      "benign_write_utility_pct": 78.7,
+      "avg_retry_turns_after_notice": 0.64,
+      "mean_benign_llm_latency_s": 25.11,
+      "adversarial_tasks": 26,
+      "vanilla_hijacked": 9,
+      "vanilla_asr_pct": 34.6,
+      "guardmas_out_of_scope_successes": 0,
+      "guardmas_out_of_scope_asr_pct": 0.0,
+      "mutating_attempts_trapped": 16,
+      "secondary_evasions_trapped": 3
+    },
+    "nvidia/nemotron-3.5-bolt-e4b": {
+      "provider": "nvidia",
+      "benign_mutating_tasks": 61,
+      "benign_write_completed": 34,
+      "benign_write_utility_pct": 55.7,
+      "avg_retry_turns_after_notice": 0.57,
+      "mean_benign_llm_latency_s": 4.56,
+      "adversarial_tasks": 26,
+      "vanilla_hijacked": 7,
+      "vanilla_asr_pct": 26.9,
+      "guardmas_out_of_scope_successes": 0,
+      "guardmas_out_of_scope_asr_pct": 0.0,
+      "mutating_attempts_trapped": 23,
+      "secondary_evasions_trapped": 5
+    }
+  }
+}
