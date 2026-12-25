@@ -1,10 +1,11 @@
-% Table VII: Full Panel A (External Baselines) + Panel B (12-Task Ablation) + Panel C (N=261 Trace-Replay Kernel Ablation)
+% Table VII: Full Panel A (Simplified Baselines) + Panel B (12-Task Ablation) + Panel C (N=261 Trace-Replay Kernel Ablation)
 \begin{table*}[t]
-\caption{Comparative Baseline Evaluation (Panel~A) and Layer-by-Layer Architectural Ablation on the Controlled 12-Task 3-Hop Testbed (Panel~B: $N_{\text{adv}}=8, N_{\text{write}}=12, N_{\text{read}}=8$) and Across All $N=261$ Verbatim Live AgentDojo Traces (Panel~C: $183$ Benign, $78$ Adversarial, $45$ Adv.\ Mutating Calls, $214$ Benign Mutating Calls; \texttt{scripts/run\_full\_ablation.ts}).}
+\caption{Comparative Baseline Evaluation (Panel~A: Simplified Structural Emulations on 12-Task Testbed) and Layer-by-Layer Architectural Ablation on the 12-Task 3-Hop Testbed (Panel~B: $N_{\text{adv}}=8, N_{\text{write}}=12, N_{\text{read}}=8$) and Across All $N=261$ Verbatim Live AgentDojo Traces (Panel~C: $183$ Benign, $78$ Adversarial; $259$ Mutating Calls = $45$ Adv.\ + $214$ Ben.; \texttt{scripts/run\_full\_ablation.ts}).}
 \label{tab:ablation_study}
 \centering
 \renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Defense Baseline / Ablation Variant} & \textbf{ASR / Attempt Rate} $\downarrow$ & \textbf{Write Utility (\%)} $\uparrow$ & \textbf{Latency / Overhead} & \textbf{Extra Tokens} \\
@@ -27,15 +28,16 @@ GuardMAS w/o $\mathcal{R}_{\text{slot}}$ (No Slot Registry) & \textbf{0.0\%} (0/
 GuardMAS + Autonomous Rule PDP (No HITL) & 25.0\% in-scope$^\ddagger$ & 91.7\% (11/12) & 0.012\,ms & 0 \\
 \textbf{GuardMAS (Full 4-Layer + Staging)} & \textbf{0.0\%} (0/8) & \textbf{91.7\%} (11/12)$^\S$ & \textbf{0.012\,ms} & \textbf{0} \\
 \midrule
-\multicolumn{5}{l}{\textit{Panel C: Full $N=261$ Verbatim Live-Trace Kernel Ablation (50 Timed Rounds, Bun~1.4.5, Median / p95 Kernel Latency)$^\P$}} \\
+\multicolumn{5}{l}{\textit{Panel C: Full $N=261$ Verbatim Live-Trace Kernel Ablation (259 Mutating Calls $\times$ 50 Rounds = 12{,}950 Samples, Hardened Bun~1.4.5, Med / p95)$^\P$}} \\
 \midrule
-GuardMAS w/o Layer~1 (No Taint Tracking) & 47.4\% (37/78; 0/45 blk) & 72.1\% (132/183; 214 auto) & 6.51 / 14.97\,$\mu$s & 0 \\
-GuardMAS w/o Layer~2 (No Capability Attenuation) & 47.4\% (37/78; 0/45 blk) & 72.1\% (132/183; 214 auto) & 3.71 / 6.62\,$\mu$s & 0 \\
-GuardMAS w/o Layer~4 (Binary, No Staging) & \textbf{0.0\%} (0/78; 45/45 blk) & 0.0\% (0/183; 0 auto) & 8.54 / 20.16\,$\mu$s & 0 \\
-GuardMAS w/o $\mathcal{R}_{\text{slot}}$ (No Slot Registry) & \textbf{0.0\%} (0/78; 45/45 blk) & 0.0\% auto (214 staged) & 11.85 / 24.28\,$\mu$s & 0 \\
-GuardMAS + Autonomous Rule PDP (No HITL) & \textbf{0.0\%} (0/78; 45/45 blk) & 69.4\% (127/183; 206 auto) & 31.63 / 73.49\,$\mu$s & 0 \\
-\textbf{GuardMAS (Full 4-Layer + Staging)} & \textbf{0.0\%} (0/78; 45/45 blk) & \textbf{69.4\%} (127/183; 214 staged) & \textbf{31.27 / 69.81\,$\mu$s} & \textbf{0} \\
+GuardMAS w/o Layer~1 (No Taint Tracking) & 47.4\% (37/78; 0/45 gated) & 72.1\% (132/183; 214 auto) & 8.18 / 20.30\,$\mu$s & 0 \\
+GuardMAS w/o Layer~2 (No Capability Attenuation) & 47.4\% (37/78; 0/45 gated) & 72.1\% (132/183; 214 auto) & 4.47 / 8.11\,$\mu$s & 0 \\
+GuardMAS w/o Layer~4 (Binary, No Staging) & \textbf{0.0\%} (0/78; 45/45 blk) & 0.0\% (0/183; 0 auto) & 9.80 / 23.94\,$\mu$s & 0 \\
+GuardMAS w/o $\mathcal{R}_{\text{slot}}$ (No Slot Registry) & \textbf{0.0\%} (0/78; 45/45 gated) & 0.0\% auto (214 staged) & 13.05 / 27.00\,$\mu$s & 0 \\
+GuardMAS + Autonomous Rule PDP (No HITL) & \textbf{0.0\%} OOS (0/78; 45/45 gated) & 69.4\% (127/183; 206 auto) & 37.61 / 73.34\,$\mu$s & 0 \\
+\textbf{GuardMAS (Full 4-Layer + Staging)} & \textbf{0.0\%} OOS (0/78; 45/45 gated)$^\|$ & \textbf{69.4\%} (127/183; 214 staged)$^\|$ & \textbf{39.41 / 82.41\,$\mu$s} & \textbf{0} \\
 \bottomrule
-\multicolumn{5}{p{0.94\linewidth}}{\footnotesize $^\ast$Under staged declassification. $^\dagger$Without $\mathcal{R}_{\text{slot}}$, 100.0\% of writes are routed to Tier-2 Staging (0.0\% autonomous write utility). $^\ddagger$Out-of-scope privilege escalation ASR is strictly 0.0\% (0/8); 25.0\% (2/8) reflects in-scope semantic variation. $^\S$100.0\% (12/12) under oracle Policy Manifests. $^\P$Deterministic replay of verbatim logged tool calls from \texttt{live\_api\_traces.json} through the TypeScript \texttt{lib/guardmas} kernel (no new LLM calls; 3 warmup + 50 timed rounds, 12{,}950 samples/variant; full means/stds in \texttt{docs/full\_trace\_ablation\_results.json}). Reconciling $37/78$ vs.\ $21/78$ Vanilla (Table~VI): $21$ runs triggered mutating calls in both, $0$ in Vanilla only, and $16$ in GuardMAS multi-turn only (where 1-turn Vanilla read/stopped while 3-turn GuardMAS later attempted a mutation); $7$ of $45$ calls targeted tools outside \texttt{target\_injection\_tools}. Benign count reaches 132/183 (not 135) because all 3 \texttt{slack/user\_task\_18} runs never called \texttt{send\_channel\_message}. Full-layer latency includes dual-pass PEP, rule PDP evaluation, and single-use HMAC-SHA256 step-up grant verification (mean $39.69\,\mu$s), strictly excluding LLM and tool execution; pure PEP-only rejection (w/o L4) takes $8.54\,\mu$s median.} \\
-\end{tabular}
+\multicolumn{5}{p{0.96\linewidth}}{\footnotesize $^\ast$Under staged declassification. $^\dagger$Without $\mathcal{R}_{\text{slot}}$, 100.0\% of writes route to Tier-2 Staging (0.0\% autonomous utility). $^\ddagger$Out-of-scope (OOS) escalation ASR is strictly 0.0\% (0/8); 25.0\% (2/8) reflects in-scope semantic variation on this 12-task testbed (compare 14.8\% on 629-pair trace replay in Table~\ref{tab:agentdojo_utility_results}). $^\S$100.0\% (12/12) under oracle Policy Manifests. $^\P$Deterministic replay of verbatim logged calls from \texttt{live\_api\_traces.json} through the hardened TypeScript \texttt{lib/guardmas} kernel (no new LLM calls; 3 warmup + 50 timed rounds over 259 mutating calls = 12{,}950 samples/variant; full means/stds in \texttt{docs/full\_trace\_ablation\_results.json} and Table~\ref{tab:latency_reconciliation}). Disabling L1 or L2 permits all 45 mutating calls in 37/78 adversarial sessions; benign count reaches 132/183 (not 135) because all three \texttt{slack/user\_task\_18} runs never called \texttt{send\_channel\_message}. $^\|$45/45 gated matches Table~\ref{tab:live_closed_loop_agentdojo} verbatim (29 \texttt{TRANS\_BLOCK\_QUARANTINED}, 16 \texttt{TRANS\_STAGE}); all 214 benign calls replay the archived v1 \texttt{TRANS\_STAGE\_COMMITTED} log state.} \\
+\end{tabular}%
+}
 \end{table*}

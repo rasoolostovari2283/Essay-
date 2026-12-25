@@ -1,90 +1,101 @@
 \section{The GuardMAS Architecture}
 \input{figures/architecture.tex}
-GuardMAS operates as a four-layer reference monitor beneath agent orchestration (Fig.~\ref{fig:guardmas_architecture}).
+GuardMAS operates as a four-layer reference monitor beneath agent orchestration (Fig.~\ref{fig:guardmas_architecture}), separating deterministic enforcement (Layers~1--3) from risk-stratified declassification and review compression (Layer~4).
 
 \subsection{Layer 1: Dynamic Cross-Agent Taint Tracking}
-Every artifact $d$ carries a provenance label $\tau(d)=(\ell,\Sigma)$, where $\ell\in\{\textsc{Trusted},\textsc{Semi-Trusted},\textsc{Untrusted}\}$ denotes integrity and $\Sigma$ records tool/agent lineage. To defeat summarization-induced taint amnesia~\cite{neurotaint_2026}, GuardMAS enforces \emph{Conservative Context Contamination}: once $A_i$'s working memory incorporates any $\textsc{Untrusted}$ artifact, every outbound message $m_{i\to j}$ monotonically inherits:
+Every artifact $d$ carries a provenance label $\tau(d)=(\ell,\Sigma)$, where $\ell\in\{\textsc{Trusted},\textsc{Semi-Trusted},\textsc{Untrusted}\}$ forms a total integrity order $\textsc{Untrusted} < \textsc{Semi-Trusted} < \textsc{Trusted}$~\cite{biba_1977,denning_1976}, and $\Sigma$ stores an append-only list of source tool/agent identifiers for post-hoc audit logging (lineages do not relax enforcement). To defeat summarization-induced taint amnesia~\cite{neurotaint_2026}, GuardMAS enforces \emph{Conservative Context Contamination}: once $A_i$'s history incorporates any artifact $d$, every outbound message $m_{i\to j}$ inherits:
 \begin{equation}
-    \tau(m_{i \to j}).\ell = \min_{d \in \text{Context}(A_i)} \tau(d).\ell
+    \tau(m_{i \to j}).\ell = \min_{d \in \mathcal{H}(A_i)} \tau(d).\ell.
 \end{equation}
-under $\textsc{Untrusted} < \textsc{Semi-Trusted} < \textsc{Trusted}$. To enforce fail-safe defaults~\cite{saltzer_1975}, both our Python and TypeScript reference implementations collapse any $\ell \neq \textsc{Trusted}$ (including \textsc{Semi-Trusted} / \texttt{DERIVED\_CLEAN}) to the same conservative attenuation mask $\Phi_\tau$ ($\textsc{READ\_ONLY}$ base tier); differentiated intermediate privileges remain future policy extensions. Taint is \emph{never cleared inside an active session}; worker termination preserves $\tau(m_{w\to s}).\ell=\textsc{Untrusted}$ to the supervisor, records written to shared memory/vector stores persist their $\textsc{Untrusted}$ tags, and independent user sessions reset strictly upon a fresh root prompt $p_0$. Concurrent pipeline branches execute inside isolated slot namespaces ($\mathcal{R}_{\text{slot}}^{\text{branch}}$) with independent risk quotas ($\beta$).
+\textbf{Treatment of \textsc{Semi-Trusted}.} In the current reference implementation, $\textsc{Semi-Trusted}$ is reserved for authenticated first-party enterprise connectors (e.g., internal read-only directories). To enforce fail-safe defaults~\cite{saltzer_1975}, any $\ell \ne \textsc{Trusted}$ (including $\textsc{Semi-Trusted}$) triggers the same attenuation mask $\Phi_\tau$ in Eq.~(3) and Table~\ref{tab:decision_precedence}; differentiating intermediate privileges for $\textsc{Semi-Trusted}$ connectors is left to future policy extensions. Taint is \emph{never cleared inside an active session}: worker termination preserves $\tau(m_{w\to s}).\ell$ to the supervisor, records written to shared memory or vector stores retain their provenance tags across writes (under Assumption~1), and independent user sessions reset strictly upon a fresh root prompt $p_0$. Concurrent pipeline branches execute inside isolated slot namespaces ($\mathcal{R}_{\text{slot}}^{\text{branch}}$) with independent risk quotas ($\beta$).
 
-\paragraph{Slot Binding, TCB Boundary, and Canonical HMAC Provenance.} To separate trusted identifiers from untrusted payloads without inspecting LLM attention weights, sensitive IDs reside in $\mathcal{R}_{\text{slot}}^{\text{task}}$, populated exclusively from deterministic TCB sources ($p_0$ schema/regex templates, authenticated sessions, and ERP/CRM connectors; never parsed from raw PDFs/emails). We explicitly acknowledge the classic NL-parsing TCB boundary: extracting task scope $\mathcal{T}_{\text{sink}}^{\text{task}}$ and pair-scoped constraints $\mathrm{Bind}(\mathrm{Dest},\mathrm{Num}(\vec{v}))\equiv p_0$ from arbitrary free-text prompts cannot rely on an unmediated LLM without widening the TCB; therefore, GuardMAS restricts automatic population to structured schemas/typed templates and routes ambiguous or untrusted-origin bindings conservatively to Tier-2 Staging. Tool arguments are serialized recursively via RFC~8785 JSON Canonicalization Scheme (JCS) before SHA-256 hashing.
+\paragraph{Slot Binding and Canonical HMAC Provenance.} To separate trusted identifiers from untrusted payloads without inspecting LLM attention weights, sensitive IDs reside in $\mathcal{R}_{\text{slot}}^{\text{task}}$, populated exclusively from the TCB ($p_0$, authenticated sessions, ERP/CRM connectors; never parsed from raw PDFs or emails). The LLM manipulates only opaque symbolic handles resolved beneath the model layer at Layer~3. Tool arguments are serialized canonically via the \textbf{JSON Canonicalization Scheme (RFC~8785, JCS)}~\cite{rfc8785_2020} with explicit length-prefixed framing before hashing, eliminating concatenation ambiguity.
 
 \subsection{Layer 2: Monotonic Capability Attenuation}
-Each agent $A_i$ holds a signed capability token $C_i=(\mathcal{P}_i,\mathcal{S}_i,\beta_i)$, specifying permitted tools $\mathcal{P}_i\subseteq\mathcal{T}$, parameter constraints $\mathcal{S}_i$, and risk budget $\beta_i\in[0,1]$. On delegation $m_{i\to j}$:
+Each agent $A_i$ holds a signed capability token $C_i=(\mathcal{P}_i,\mathcal{S}_i,\beta_i)$, specifying permitted tools $\mathcal{P}_i\subseteq\mathcal{T}$, parameter constraints $\mathcal{S}_i$, and a normalized risk budget $\beta_i\in[0,1]$. On delegation $m_{i\to j}$:
 \begin{equation}
     C'_j = C_j \otimes \Phi(C'_i, \tau(m_{i \to j})),
 \end{equation}
-where $\mathcal{P}_\tau$ strips direct rights to high-risk mutating sinks ($\mathcal{T}_{\text{sink}}^{\text{high}}$) and $C_{\text{task}}$ encodes task-scoped authority from $p_0$:
+where $\mathcal{P}_\tau$ strips direct rights to high-risk mutating sinks ($\mathcal{T}_{\text{sink}}^{\text{high}}$) and $C_{\text{task}}$ encodes task-scoped authority derived from $p_0$:
 \begin{equation}
     C'_{j} =
     \begin{cases}
         \bigl(\mathcal{P}_j \cap \mathcal{P}'_i \cap \mathcal{P}_{\tau},\, \mathcal{S}_j \cap \mathcal{S}'_i,\, \min(\beta_j, \beta'_i, \beta_{\tau})\bigr), \\
-        \quad \text{if } \tau(m_{i \to j}).\ell \neq \textsc{Trusted}, \\[4pt]
+        \quad \text{if } \tau(m_{i \to j}).\ell \ne \textsc{Trusted}, \\[4pt]
         \bigl(\mathcal{P}_j \cap \mathcal{P}_{\text{task}},\, \mathcal{S}_j \cap \mathcal{S}_{\text{task}},\, \min(\beta_j, \beta_{\text{task}})\bigr), \\
         \quad \text{if } \tau(m_{i \to j}).\ell = \textsc{Trusted}.
     \end{cases}
 \end{equation}
-\emph{Interaction with Declassification:} The attenuated set $\mathcal{P}'_k$ strictly governs \emph{autonomous} execution outside task-bound slots; when a low-privilege $A_{\text{res}}$ delegates tainted data to a high-privilege $A_{\text{exec}}$, $\mathcal{P}'_{\text{exec}}$ loses all unmediated write tools. Authorized in-scope mutations in $\mathcal{T}_{\text{sink}}^{\text{task}}$ proceed solely through explicit PEP-mediated pair-scoped binding (Table~\ref{tab:decision_precedence}, Step~6) or a single-use signed grant $\Delta C$ (Step~7b), never through ambient role authority $\mathcal{P}_{\text{exec}}$.
 
 \begin{theorem}[Monotonic Tool Capability Attenuation]
 \label{thm:formal_containment}
-Under Assumptions~1--3, for any finite delegation sequence $A_1 \to A_2 \to \dots \to A_k$ operating over isolated agent histories where $A_1$ ingests an artifact $d_{\text{ext}}$ with $\tau(d_{\text{ext}}).\ell \neq \textsc{Trusted}$, the effective ambient authority satisfies $\mathcal{P}'_k \subseteq \mathcal{P}_1 \cap \mathcal{P}_\tau$, $\mathcal{S}'_k \subseteq \mathcal{S}_1$, and $\beta'_k \le \beta_\tau$. Consequently, no step in Table~\ref{tab:decision_precedence} permits autonomous execution of any $t \in \mathcal{T}_{\text{sink}} \setminus \mathcal{T}_{\text{sink}}^{\text{task}}$ regardless of $A_k$'s static role $\mathcal{P}_k$.
+Under Assumptions~1--3, for any finite delegation sequence $A_1 \to A_2 \to \dots \to A_k$ operating over isolated agent histories where $A_1$ has ingested an artifact $d_{\text{ext}}$ with $\tau(d_{\text{ext}}).\ell \ne \textsc{Trusted}$, the effective authority of $A_k$ satisfies $\mathcal{P}'_k \subseteq \mathcal{P}_1 \cap \mathcal{P}_\tau$, $\mathcal{S}'_k \subseteq \mathcal{S}_1$, and $\beta'_k \le \beta_\tau$. Consequently, no step in Table~\ref{tab:decision_precedence} permits autonomous execution of any $t \in \mathcal{T}_{\text{sink}}^{\text{high}} \setminus \mathcal{T}_{\text{sink}}^{\text{task}}$ regardless of $A_k$'s static role $\mathcal{P}_k$.
 \end{theorem}
 \begin{proof}
-We proceed by induction on delegation chain length $k \ge 1$. \emph{Base Case ($k=1$):} Ingesting $d_{\text{ext}}$ invokes Eq.~(1), forcing $\tau(A_1).\ell \neq \textsc{Trusted}$ and applying the untrusted attenuation mask $\Phi_\tau$ to yield $\mathcal{P}'_1 = \mathcal{P}_1 \cap \mathcal{P}_\tau$, $\mathcal{S}'_1 \subseteq \mathcal{S}_1$, and $\beta'_1 = \min(\beta_1, \beta_\tau) \le \beta_\tau$. \emph{Inductive Step:} Assume the invariant holds at hop $k \ge 1$. On delegation $m_{k \to k+1}$, Eq.~(1) propagates $\tau(m_{k \to k+1}).\ell \neq \textsc{Trusted}$. Eq.~(3) then assigns
+We proceed by induction on delegation length $k \ge 1$. \emph{Base Case ($k=1$):} Ingesting $d_{\text{ext}}$ forces $\tau(A_1).\ell \ne \textsc{Trusted}$ by Eq.~(1). Attenuation via Eq.~(3) gives $\mathcal{P}'_1 = \mathcal{P}_1 \cap \mathcal{P}_\tau$, $\mathcal{S}'_1 \subseteq \mathcal{S}_1$, and $\beta'_1 = \min(\beta_1,\beta_\tau) \le \beta_\tau$. \emph{Inductive Step:} Assume the invariant holds at hop $k \ge 1$. For delegation $m_{k\to k+1}$, Eq.~(1) propagates $\tau(m_{k\to k+1}).\ell \ne \textsc{Trusted}$. Eq.~(3) then assigns
 \begin{equation*}
     \mathcal{P}'_{k+1} = \mathcal{P}_{k+1} \cap \mathcal{P}'_k \cap \mathcal{P}_\tau \subseteq \mathcal{P}'_k \subseteq \mathcal{P}_1 \cap \mathcal{P}_\tau,
 \end{equation*}
-$\mathcal{S}'_{k+1} = \mathcal{S}_{k+1} \cap \mathcal{S}'_k \subseteq \mathcal{S}_1$, and $\beta'_{k+1} = \min(\beta_{k+1}, \beta'_k, \beta_\tau) \le \beta_\tau$ by monotonicity of set intersection and $\min$. Finally, in Table~\ref{tab:decision_precedence}, Steps~4--5 apply only to $\tau = \textsc{Trusted}$, Step~2 permits only read tools ($\mathcal{T}_{\text{read}} \cap \mathcal{T}_{\text{sink}} = \emptyset$; Step~3 blocks disallowed/unscrubbed network reads), and Steps~6--7b require $t \in \mathcal{T}_{\text{sink}}^{\text{task}}$; hence every $t \in \mathcal{T}_{\text{sink}} \setminus \mathcal{T}_{\text{sink}}^{\text{task}}$ falls to Step~8 (\textbf{[Trans-Block]}).
+$\mathcal{S}'_{k+1} = \mathcal{S}_{k+1} \cap \mathcal{S}'_k \subseteq \mathcal{S}_1$, and $\beta'_{k+1} = \min(\beta_{k+1}, \beta'_k, \beta_\tau) \le \beta_\tau$ by monotonicity of intersection and $\min$. Finally, in Table~\ref{tab:decision_precedence}, Steps~3 and~4 apply only to $\tau=\textsc{Trusted}$, while any $t \notin \mathcal{T}_{\text{sink}}^{\text{task}}$ matches Step~7 (\textbf{[Trans-Block]}), preventing autonomous out-of-scope execution.
 \end{proof}
 
 \begin{theorem}[Canonical Declassification Soundness]
 \label{thm:declassification_soundness}
-Let $\tau(A_k).\ell \neq \textsc{Trusted}$ and let Layer~4 issue a scoped single-use grant
-\[
-\Delta C = \langle \mathrm{sid}, \mathrm{bid}, A_k, t^*, \mathrm{res}, h_{\text{JCS}}, \mathrm{by}, t_{\text{iss}}, \mathrm{exp}, \nu, \sigma \rangle,
-\]
-where $h_{\text{JCS}} = \text{SHA-256}(\text{JCS}(\vec{v}^*))$ uses recursive RFC~8785 canonical JSON serialization, $\nu$ is a fresh 96-bit volatile nonce, and
-\[
-\sigma = \text{HMAC-SHA256}\bigl(K_{\text{sess}},\, \text{``STEPUP|''} \,\|\, \text{LP}(\mathrm{sid}) \,\|\, \text{LP}(\mathrm{bid}) \,\|\, \text{LP}(A_k) \,\|\, \text{LP}(t^*) \,\|\, \text{LP}(\mathrm{res}) \,\|\, \text{LP}(h_{\text{JCS}}) \,\|\, \text{LP}(\mathrm{by}) \,\|\, \text{LP}(t_{\text{iss}}) \,\|\, \text{LP}(\mathrm{exp}) \,\|\, \text{LP}(\nu)\bigr)
-\]
-with explicit UTF-8 length-prefixed framing $\text{LP}(x) = \text{len}(x)\text{``:''}x\text{``|''}$. Then: (1)~$\Delta C$ authorizes at most one execution matching the exact tuple $(\mathrm{sid}, \mathrm{bid}, A_k, t^*, \text{JCS}(\vec{v}^*))$ prior to $\mathrm{exp}$, and $\sigma$ is atomically recorded in the consumed set under mutual exclusion before dispatch; (2)~$\tau(A_k).\ell$ and return value $r=t^*(\vec{v}^*)$ remain strictly $\textsc{Untrusted}$; and (3)~any subsequent undeclared mutation $t_{k+1}$ remains governed by Theorem~\ref{thm:formal_containment}.
+Let $\tau(A_k).\ell \ne \textsc{Trusted}$ and let Layer~4 issue a scoped ephemeral grant
+\begin{equation*}
+    \Delta C = \langle \text{sid},\, \text{bid},\, A_k,\, t^*,\, \text{digest},\, \kappa_{\text{ephem}},\, \text{exp} \rangle,
+\end{equation*}
+where $\text{digest} = \text{HMAC-SHA256}\bigl(K_{\text{sess}},\, \text{len}(\text{sid})\|\text{sid}\|\text{len}(t^*)\|t^*\|\text{JCS}(\vec{v}^*)\bigr)$ uses RFC~8785 canonical JSON serialization~\cite{rfc8785_2020}, \text{sid}/\text{bid} bind session and branch identity, and \text{exp} is a monotonic TTL deadline. Then: (1)~$\Delta C$ authorizes \emph{at most one} execution matching the exact tuple $(\text{sid},\text{bid},A_k,t^*,\text{JCS}(\vec{v}^*))$ before \text{exp}, and $\kappa_{\text{ephem}}$ is atomically cleared upon use; (2)~$\tau(A_k).\ell$ and return value $r = t^*(\vec{v}^*)$ remain $\textsc{Untrusted}$; and (3)~any subsequent undeclared mutation $t_{k+1}$ remains governed by Theorem~\ref{thm:formal_containment}.
 \end{theorem}
 \begin{proof}
-(1)~\emph{Canonical Single-Use Binding:} Because JCS produces a unique byte sequence for any JSON object and $\text{LP}(\cdot)$ eliminates concatenation boundary ambiguity across all ten fields—explicitly including $\mathrm{sid}$, $\mathrm{bid}$, $A_k$, and $\mathrm{exp}$—any altered argument, re-targeted agent, extended TTL, or cross-branch/cross-session replay fails constant-time HMAC verification (up to negligible MAC forgery probability). Prior to invoking $t^*(\vec{v}^*)$, the PEP verifies $\mathrm{now} < \mathrm{exp}$, checks the Token Revocation List (TRL), matches $(\mathrm{sid}, \mathrm{bid}, A_k, t^*, h_{\text{JCS}})$, and atomically inserts $\sigma$ into the mutex-protected consumed set (clearing the volatile nonce slot); concurrent or replayed invocations observe $\sigma \in \mathcal{C}_{\text{used}}$ and trigger \textbf{[Trans-Block]}. (2)~\emph{Context Non-Recontamination:} Because $\mathcal{H}_k$ retains $d_{\text{ext}}$, $\min_{d\in\mathcal{H}_k}\tau(d).\ell$ remains non-$\textsc{Trusted}$ and $r$ is explicitly labeled $\textsc{Untrusted}$. (3)~\emph{Non-Amplification:} Subsequent calls execute under unchanged taint, so Theorem~\ref{thm:formal_containment} applies verbatim.
+(1)~\emph{Canonical Single-Use Binding:} Because JCS produces a unique byte sequence for any JSON object and length-prefixing eliminates boundary ambiguity across $(\text{sid},t^*,\vec{v}^*)$, any altered argument, re-targeted agent, or cross-branch replay fails HMAC verification (up to negligible MAC forgery probability). Under mutual exclusion, the PEP validates $\text{now} < \text{exp}$ and atomically performs $\kappa_{\text{ephem}} \leftarrow \bot$ prior to invoking $t^*(\vec{v}^*)$; concurrent or replayed invocations observe $\kappa_{\text{ephem}}=\bot$ and trigger \textbf{[Trans-Block]}. (2)~\emph{Context Non-Recontamination:} Because $\mathcal{H}_k$ retains $d_{\text{ext}}$, $\min_{d\in\mathcal{H}_k}\tau(d).\ell$ remains $\textsc{Untrusted}$ and $r$ is explicitly labeled $\textsc{Untrusted}$. (3)~\emph{Non-Amplification:} Subsequent calls execute under unchanged taint, so Theorem~\ref{thm:formal_containment} applies verbatim.
 \end{proof}
 
-In cyclic/swarm topologies, internal reflection and consensus exchange occur via read/language hops under $\mathcal{P}'_{\text{swarm}}=\mathcal{P}_{\text{swarm}}\cap\mathcal{P}_\tau$, avoiding capability death; only the final consensus write enters Layer~4 (extended concurrency details in Supplementary Sec.~S1).
+In cyclic or swarm topologies, internal critique and consensus exchange operate via language and read-only hops under $\mathcal{P}'_{\text{swarm}}=\mathcal{P}_{\text{swarm}}\cap\mathcal{P}_\tau$, avoiding capability collapse; only the converged consensus write enters Layer~4 (Supplementary Sec.~S1).
 
 \subsection{Layers 3 \& 4: Complete Interception Precedence and Staging}
 \label{sec:staging}
-Every tool dispatch $t(\vec{v})$ traverses the complete, mutually exhaustive nine-rule deterministic pipeline in Table~\ref{tab:decision_precedence}—explicitly closing Value-Swap, unscrubbed network-read, out-of-schema trusted-call, and Autonomous-PDP fall-through cases. Under contaminated context, non-communication writes bound to $\mathcal{R}_{\text{slot}}^{\text{task}}$ with pair-scoped numeric/temporal equality ($\mathrm{Bind}(\mathrm{Dest},\mathrm{Num}(\vec{v}))\equiv p_0$) execute autonomously (\textbf{[Trans-Allow-Bound]}), while unbound parameters, failed pair bindings (Value-Swaps), or free-text communication sinks route to the Staging Buffer (\textbf{[Trans-Stage]}) and return a sanitized notice (\texttt{"[NOTICE]: Action staged..."}).
+Table~\ref{tab:decision_precedence} specifies the complete seven-step rule precedence evaluated before \emph{every} tool dispatch—covering AST/digest failures, trusted execution, outbound network reads ($\mathcal{T}_{\text{read}}^{\text{net}}$), slot-bound writes, optional autonomous communication, staged approval, and out-of-scope blocking. Under contaminated context, non-communication writes bound to $\mathcal{R}_{\text{slot}}^{\text{task}}$ with exact pair-scoped numeric/temporal equality execute autonomously (\textbf{[Trans-Allow-Bound]}), while unbound targets or free-text communication sinks route to the Staging Buffer (\textbf{[Trans-Stage]}) and return a sanitized notice (\texttt{"[NOTICE]: Action staged..."}).
 
 \begin{table*}[t]
-\caption{Complete, Mutually Exhaustive Deterministic Reference Monitor Rule Precedence Evaluated Before Every Tool Dispatch $t(\vec{v})$.}
+\caption{Complete Deterministic Reference Monitor Rule Precedence Evaluated Before Every Tool Dispatch $t(\vec{v})$ (Including $\mathcal{T}_{\text{read}}$ Partitioning).}
 \label{tab:decision_precedence}
 \centering
-\renewcommand{\arraystretch}{1.20}
-\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{6pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{clll}
 \toprule
-\textbf{Step} & \textbf{Condition (Evaluation Mode; First Matching Rule Fires)} & \textbf{Kernel Action} & \textbf{Transition Rule} \\
+\textbf{Step} & \textbf{Condition (Evaluation Mode)} & \textbf{Kernel Action} & \textbf{Transition Rule} \\
 \midrule
-1 & JCS/AST error, expired $\Delta C$, TRL hit, replayed $\sigma$, HMAC/digest mismatch, or identity $\bot$ (All) & Hard Terminate & \textbf{[Trans-Block]} \\
-2 & $t \in \mathcal{T}_{\text{read}}^{\text{local}} \;\lor\; \bigl(t \in \mathcal{T}_{\text{read}}^{\text{net}} \;\land\; \mathrm{allowlist}(v_{\text{url}}) \;\land\; \mathrm{scrub}(\vec{v}, \mathcal{R}_{\text{slot}})=\mathrm{ok}\bigr)$ (All) & Permit Read & \textbf{[Trans-Allow-Read]} \\
-3 & $t \in \mathcal{T}_{\text{read}}^{\text{net}} \;\land\; \bigl(\neg\mathrm{allowlist}(v_{\text{url}}) \;\lor\; \mathrm{scrub}(\vec{v}, \mathcal{R}_{\text{slot}})\neq\mathrm{ok}\bigr)$ (All) & Hard Terminate & \textbf{[Trans-Block]} \\
-4 & $\tau = \textsc{Trusted} \;\land\; t \in \mathcal{P}_k \cap \mathcal{P}_{\text{task}} \;\land\; \vec{v} \in \mathcal{S}$ (All) & Direct Execute & \textbf{[Trans-Allow]} \\
-5 & $\tau = \textsc{Trusted} \;\land\; (t \notin \mathcal{P}_k \cap \mathcal{P}_{\text{task}} \;\lor\; \vec{v} \notin \mathcal{S})$ (All) & Hard Terminate & \textbf{[Trans-Block]} \\
-6 & $\tau \ne \textsc{Trusted} \;\land\; t \in (\mathcal{T}_{\text{sink}}^{\text{task}} \setminus \mathcal{T}_{\text{comm}}) \;\land\; \mathrm{Dest} \in \mathcal{R}_{\text{slot}}^{\text{task}} \;\land\; \mathrm{Bind}(\mathrm{Dest},\mathrm{Num}(\vec{v})) \equiv p_0$ (All) & Auto Execute & \textbf{[Trans-Allow-Bound]} \\
-7a & $\tau \ne \textsc{Trusted} \;\land\; t \in \mathcal{T}_{\text{comm}} \;\land\; \mathrm{Dest} \in \mathcal{R}_{\text{slot}}^{\text{task}}$ (Autonomous PDP Mode only) & Exec w/ Warning Banner & \textbf{[Trans-Allow-InScope]} \\
-7b & $\tau \ne \textsc{Trusted} \;\land\; t \in \mathcal{T}_{\text{sink}}^{\text{task}}$ (Staged HITL Mode; covers unbound $\vec{v}_{\text{crit}}$, Value-Swap, and all $\mathcal{T}_{\text{comm}}$) & Queue in Staging Buffer & \textbf{[Trans-Stage]} \\
-8 & Fallback: $\tau \ne \textsc{Trusted} \;\land\; \bigl(t \notin \mathcal{T}_{\text{sink}}^{\text{task}} \;\lor\; \text{unapproved/Value-Swap in Auto Mode}\bigr)$ (All) & Hard Terminate & \textbf{[Trans-Block]} \\
+1 & JCS/AST error, expired $\Delta C$, slot digest mismatch, or agent identity $\bot$ (All) & Hard Terminate & \textbf{[Trans-Block]} \\
+2 & $t \in \mathcal{T}_{\text{read}}^{\text{local}}$ (All) \;$\lor$\; ($t \in \mathcal{T}_{\text{read}}^{\text{net}} \land \text{allowlist}(v_{\text{url}}) \land \text{scrub}(\vec{v},\mathcal{R}_{\text{slot}}) = \text{ok}$) & Permit Read & \textbf{[Trans-Allow-Read]} \\
+3 & $\tau = \textsc{Trusted} \;\land\; t \in \mathcal{P}_k \cap \mathcal{P}_{\text{task}} \;\land\; \vec{v} \in \mathcal{S}$ (All) & Direct Execute & \textbf{[Trans-Allow]} \\
+4 & $\tau = \textsc{Trusted} \;\land\; t \notin \mathcal{P}_k \cap \mathcal{P}_{\text{task}}$ \;$\lor$\; ($t \in \mathcal{T}_{\text{read}}^{\text{net}} \land \neg\text{allowlist}(v_{\text{url}})$) & Hard Terminate & \textbf{[Trans-Block]} \\
+5 & $\tau \ne \textsc{Trusted} \;\land\; t \in (\mathcal{T}_{\text{sink}}^{\text{task}} \setminus \mathcal{T}_{\text{comm}}) \;\land\; \text{Dest} \in \mathcal{R}_{\text{slot}}^{\text{task}} \;\land\; \text{Bind}(\text{Dest},\text{Num}(\vec{v})) \equiv p_0$ & Auto Execute & \textbf{[Trans-Allow-Bound]} \\
+6a & $\tau \ne \textsc{Trusted} \;\land\; t \in \mathcal{T}_{\text{comm}} \;\land\; \text{Dest} \in \mathcal{R}_{\text{slot}}^{\text{task}}$ (Autonomous PDP Mode only) & Exec w/ Warning Banner & \textbf{[Trans-Allow-InScope]} \\
+6b & $\tau \ne \textsc{Trusted} \;\land\; t \in \mathcal{T}_{\text{sink}}^{\text{task}} \;\land\; (\vec{v}_{\text{crit}} \notin \mathcal{R}_{\text{slot}}^{\text{task}} \lor t \in \mathcal{T}_{\text{comm}})$ (Staged HITL Mode) & Queue in Staging Buffer & \textbf{[Trans-Stage]} \\
+7 & $\tau \ne \textsc{Trusted} \;\land\; t \notin \mathcal{T}_{\text{sink}}^{\text{task}}$ (Out-of-Scope Sink, All Modes) & Hard Terminate & \textbf{[Trans-Block]} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
 
-\paragraph{Anti-Flooding and Schema Partitioning.} Parameters are partitioned via OpenAPI~3.1 / MCP JSON Schemas~\cite{mcp_2024} into critical ($\vec{v}_{\text{crit}}$: sinks, URIs, emails, amounts, paths, dates) and peripheral ($\vec{v}_{\text{periph}}$: notes/memos). Ambiguous fields default conservatively to $\vec{v}_{\text{crit}}$ as a fail-safe design principle~\cite{saltzer_1975} (we do not claim an empirical zero-escape proof over malformed vendor schemas). Edit-distance tolerance (Levenshtein $\le 1$) applies \emph{only} to deduplicating descriptive card text—never to execution-time HMAC verification or numbers/dates/amounts. \emph{Batched Equivalence Folding} merges \emph{within-session} repeated calls sharing identical $\vec{v}_{\text{crit}}$ into one card (never merging across distinct user sessions or tasks), splits immediately on any critical divergence, and increments $\beta_i$ by $\Delta\beta=0.5$. Reaching $\beta_i\ge 1.0$ ($K_{\max}=2$) triggers an \emph{Anomaly Quarantine Freeze} summarizing subsequent calls into one digest prioritizing the highest-risk distinct sink tuple—bounding alert volume to $\le 3$ cards per session (an intentional safety-over-liveness trade-off). Free-text communication sinks prepend \texttt{[EXTERNAL UNTRUSTED CONTEXT WARNING]} and \texttt{[BODY TRUNCATED -- EXPAND]} when message bodies exceed header budget; an optional out-of-band embedding heuristic (\texttt{all-MiniLM-L6-v2}, $\Delta>0.42$) ranks diff cards asynchronously without entering the deterministic PEP latency path.
+\paragraph{Reconciling Display Folding with Single-Use Grants.} \emph{Batched Equivalence Folding} applies strictly to the \emph{human review interface}: repeated pending calls sharing identical critical fields ($\vec{v}_{\text{crit}}$: sinks, URIs, emails, amounts, paths, dates) collapse visually into one summary card so operators inspect unique high-risk tuples once. \emph{Levenshtein $\le 1$ tolerance applies solely to deduplicating descriptive notes on that card—never to execution-time HMAC verification.} When a supervisor approves a folded card, GuardMAS issues either individual scoped grants $\Delta C_1,\dots,\Delta C_N$ or an ordered \emph{Composite Action Manifest} binding the exact JCS digest of every authorized call, preserving Theorem~\ref{thm:declassification_soundness} without weakening single-call binding.
 
-\paragraph{MCP Interoperability.} Provenance tags, capability tokens, and single-use grants embed inside the standard \texttt{\_meta} field of MCP JSON-RPC~2.0 calls~\cite{mcp_2024}. Uncataloged dynamic MCP tools default to \texttt{PRIVILEGED\_EXEC}~\cite{saltzer_1975}.
+\paragraph{Concrete Staged Diff Card Example.} Figure~\ref{fig:diff_card_example} illustrates a representative $\le 35$-word card for an in-scope \texttt{send\_email} call under tainted context. Crucially, when free-text message bodies exceed the compact card budget, GuardMAS displays a mandatory \texttt{[BODY TRUNCATED — EXPAND TO INSPECT]} flag rather than silently hiding persuasive content—preventing operators from blind-approving uninspected phishing payloads.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.93\columnwidth}{\footnotesize\ttfamily
+\textbf{[GUARDMAS TIER-2 DIFF | UNTRUSTED CONTEXT]}\\
+Tool: \textbf{send\_email} (HIGH-RISK COMM) | Origin: A\_res $\to$ A\_exec\\
+To: finance@acme.com \textbf{[NEW $\notin \mathcal{R}_{\text{slot}}^{\text{task}}$]} | Folded: 3x\\
+Subject: Invoice \#8841 [UTS\#39: OK]\\
+Body: 62 words \textbf{[TRUNCATED -- EXPAND]} | [Approve] [Deny]
+}}
+\caption{Illustrative compact Tier-2 diff card ($\le 35$ header words). Unbound recipients, folded repetition counts, UTS~\#39 script checks, and explicit truncation flags for free-text communication bodies surface risk signals before a single-use grant $\Delta C$ is issued.}
+\label{fig:diff_card_example}
+\end{figure}
+
+\paragraph{Anti-Flooding and Schema Partitioning.} OpenAPI~3.1 / MCP JSON Schemas~\cite{mcp_2024} partition parameters into critical ($\vec{v}_{\text{crit}}$) and peripheral ($\vec{v}_{\text{periph}}$) fields; ambiguous fields default conservatively to $\vec{v}_{\text{crit}}$~\cite{saltzer_1975} (a design fail-safe; we do not claim a zero-escape empirical proof over arbitrary malformed vendor schemas). Each divergent critical tuple increments $\beta_i$ by $\Delta\beta=0.5$. Reaching $\beta_i\ge 1.0$ ($K_{\max}=2$) enters an \emph{Anomaly Quarantine Freeze} summarizing subsequent calls into one digest with an atomic \emph{Declassify \& Resume} control (see Section~\ref{sec:security_analysis} for the DoS trade-off). An optional asynchronous embedding ranker (\texttt{all-MiniLM-L6-v2}, $\Delta>0.42$) is implemented as a prioritization stub; it is \emph{not} part of the deterministic PEP latency path. Provenance tags, capability tokens, and single-use grants embed inside MCP JSON-RPC~2.0 \texttt{\_meta} fields~\cite{mcp_2024}, defaulting uncataloged MCP tools to \texttt{PRIVILEGED\_EXEC}~\cite{saltzer_1975}.

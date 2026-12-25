@@ -1,9 +1,245 @@
+% === Classic Foundations: Reference Monitors, Capabilities, IFC & Standards ===
+
+@techreport{anderson_1972,
+  author      = {Anderson, James P.},
+  title       = {Computer Security Technology Planning Study},
+  institution = {Electronic Systems Division, Air Force Systems Command, Hanscom Field},
+  number      = {ESD-TR-73-51},
+  year        = {1972}
+}
+
+@article{dennis_vanhorn_1966,
+  author    = {Dennis, Jack B. and Van Horn, Earl C.},
+  title     = {Programming Semantics for Multiprogrammed Computations},
+  journal   = {Communications of the ACM},
+  volume    = {9},
+  number    = {3},
+  pages     = {143--155},
+  year      = {1966}
+}
+
+@article{saltzer_1975,
+  author    = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title     = {The Protection of Information in Computer Systems},
+  journal   = {Proceedings of the IEEE},
+  volume    = {63},
+  number    = {9},
+  pages     = {1278--1308},
+  year      = {1975}
+}
+
+@article{denning_1976,
+  author    = {Denning, Dorothy E.},
+  title     = {A Lattice Model of Secure Information Flow},
+  journal   = {Communications of the ACM},
+  volume    = {19},
+  number    = {5},
+  pages     = {236--243},
+  year      = {1976}
+}
+
+@techreport{biba_1977,
+  author      = {Biba, Kenneth J.},
+  title       = {Integrity Considerations for Secure Computer Systems},
+  institution = {Electronic Systems Division, Air Force Systems Command, Hanscom AFB},
+  number      = {ESD-TR-76-372},
+  year        = {1977}
+}
+
+@article{hardy_1988,
+  author    = {Hardy, Norm},
+  title     = {The Confused Deputy: (or Why Capabilities Might Have Been Invented)},
+  journal   = {ACM SIGOPS Operating Systems Review},
+  volume    = {22},
+  number    = {4},
+  pages     = {36--38},
+  year      = {1988}
+}
+
+@article{myers_liskov_2000,
+  author    = {Myers, Andrew C. and Liskov, Barbara},
+  title     = {Protecting Privacy Using the Decentralized Label Model},
+  journal   = {ACM Transactions on Software Engineering and Methodology (TOSEM)},
+  volume    = {9},
+  number    = {4},
+  pages     = {410--442},
+  year      = {2000}
+}
+
+@article{schneider_2000,
+  author    = {Schneider, Fred B.},
+  title     = {Enforceable Security Policies},
+  journal   = {ACM Transactions on Information and System Security (TISSEC)},
+  volume    = {3},
+  number    = {1},
+  pages     = {30--50},
+  year      = {2000}
+}
+
+@article{sabelfeld_myers_2003,
+  author    = {Sabelfeld, Andrei and Myers, Andrew C.},
+  title     = {Language-Based Information-Flow Security},
+  journal   = {IEEE Journal on Selected Areas in Communications},
+  volume    = {21},
+  number    = {1},
+  pages     = {5--19},
+  year      = {2003}
+}
+
+@inproceedings{zeldovich_2006_histar,
+  author    = {Zeldovich, Nickolai and Boyd-Wickizer, Silas and Kohler, Eddie and Mazi{\`e}res, David},
+  title     = {Making Information Flow Explicit in {HiStar}},
+  booktitle = {Proceedings of the 7th USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
+  pages     = {263--278},
+  year      = {2006}
+}
+
+@inproceedings{krohn_2007_flume,
+  author    = {Krohn, Maxwell and Yip, Alex and Brodsky, Micah and Cliffer, Natan and Kaashoek, M. Frans and Kohler, Eddie and Morris, Robert},
+  title     = {Information Flow Control for Standard {OS} Abstractions},
+  booktitle = {Proceedings of the 21st ACM Symposium on Operating Systems Principles (SOSP)},
+  pages     = {321--334},
+  year      = {2007}
+}
+
+@inproceedings{watson_2010_capsicum,
+  author    = {Watson, Robert N. M. and Anderson, Jonathan and Laurie, Ben and Kennaway, Kris},
+  title     = {{Capsicum}: Practical Capabilities for {UNIX}},
+  booktitle = {Proceedings of the 19th USENIX Security Symposium},
+  pages     = {29--46},
+  year      = {2010}
+}
+
+@inproceedings{birgisson_2014_macaroons,
+  author    = {Birgisson, Arnar and Politz, Joe Gibbs and Erlingsson, {\'U}lfar and Taly, Ankur and Vrable, Michael and Lentczner, Mark},
+  title     = {Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud},
+  booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+  year      = {2014}
+}
+
+@misc{rfc8785_2020,
+  author       = {Rundgren, Anders and Jordan, Bret and Erdtman, Samuel},
+  title        = {{JSON} Canonicalization Scheme ({JCS})},
+  howpublished = {IETF RFC 8785},
+  month        = {June},
+  year         = {2020}
+}
+
+@misc{unicode_uts39,
+  author       = {Davis, Mark and Suignard, Michel},
+  title        = {Unicode Technical Standard \#39: Unicode Security Mechanisms},
+  howpublished = {Unicode Consortium, \url{https://www.unicode.org/reports/tr39/}},
+  year         = {2024}
+}
+
+@misc{mcp_2024,
+  author       = {{Anthropic}},
+  title        = {Model Context Protocol ({MCP}) Specification},
+  year         = {2024},
+  howpublished = {\url{https://modelcontextprotocol.io}}
+}
+
+% === Indirect Prompt Injection, Benchmarks & Model-Level Defenses ===
+
+@inproceedings{greshake_2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec)},
+  pages     = {79--90},
+  year      = {2023}
+}
+
+@article{llamaguard_2023,
+  author    = {Inan, Hakan and others},
+  title     = {{Llama Guard}: {LLM}-based Input-Output Safeguard for Human-{AI} Conversations},
+  journal   = {arXiv preprint arXiv:2312.06674},
+  year      = {2023}
+}
+
+@inproceedings{nemoguard_2023,
+  author    = {Rebedea, Traian and others},
+  title     = {{NeMo Guardrails}: A Toolkit for Controllable and Safe {LLM} Applications},
+  booktitle = {Proceedings of EMNLP: System Demonstrations},
+  year      = {2023}
+}
+
+@inproceedings{zhan_2024_injecagent,
+  author    = {Zhan, Qiusi and Liang, Zhixiang and Ying, Zifan and Kang, Daniel},
+  title     = {{InjecAgent}: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL},
+  note      = {arXiv:2403.02691},
+  year      = {2024}
+}
+
+@inproceedings{hines_2024_spotlighting,
+  author    = {Hines, Keegan and Lopez, Gary and Hall, Matthew and Zarfati, Federico and Zunger, Yonatan and Kiciman, Emre},
+  title     = {Defending Against Indirect Prompt Injection Attacks with Spotlighting},
+  booktitle = {Conference on Applied Machine Learning in Information Security (CAMLIS)},
+  note      = {arXiv:2403.14720},
+  year      = {2024}
+}
+
+@article{wallace_2024_hierarchy,
+  author    = {Wallace, Eric and Xiao, Kai and Leike, Jan and Weng, Lilian and Heidecke, Johannes and Beutel, Alex},
+  title     = {The Instruction Hierarchy: Training {LLMs} to Prioritize Privileged Instructions},
+  journal   = {arXiv preprint arXiv:2404.13208},
+  year      = {2024}
+}
+
 @inproceedings{agentdojo_2024,
   author    = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
   title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   year      = {2024}
 }
+
+@inproceedings{prompt_infection_2024,
+  author    = {Lee, Donghyun and Tiwari, Mo},
+  title     = {{Prompt Infection}: {LLM}-to-{LLM} Prompt Injection within Multi-Agent Systems},
+  booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+  year      = {2024}
+}
+
+@article{chen_2024_secalign,
+  author    = {Chen, Sizhe and Piet, Julien and Sitawarin, Chawin and Wagner, David},
+  title     = {{SecAlign}: Defending Against Prompt Injection with Preference Optimization},
+  journal   = {arXiv preprint arXiv:2410.05451},
+  year      = {2024}
+}
+
+@inproceedings{chen_2025_struq,
+  author    = {Chen, Sizhe and Piet, Julien and Sitawarin, Chawin and Wagner, David},
+  title     = {{StruQ}: Defending Against Prompt Injection with Structured Queries},
+  booktitle = {Proceedings of the 34th USENIX Security Symposium},
+  note      = {arXiv:2402.06363},
+  year      = {2025}
+}
+
+@inproceedings{jia_2025_taskshield,
+  author    = {Jia, Feiran and Wu, Tong and Qin, Xin and Squicciarini, Anna},
+  title     = {The Task Shield: Enforcing Task Alignment to Defend Against Indirect Prompt Injection in {LLM} Agents},
+  booktitle = {Proceedings of the Association for Computational Linguistics (ACL)},
+  note      = {arXiv:2412.16682},
+  year      = {2025}
+}
+
+@inproceedings{wu_2025_isolategpt,
+  author    = {Wu, Yuhao and Roesner, Franziska and Kohno, Tadayoshi and Zhang, Ning and Iqbal, Umar},
+  title     = {{IsolateGPT}: An Execution Isolation Architecture for {LLM}-Based Agentic Systems},
+  booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+  note      = {arXiv:2403.04960},
+  year      = {2025}
+}
+
+@inproceedings{zhu2025melon,
+  author    = {Zhu, Kaijie and Yang, Xianjun and Wang, Jindong and Guo, Wenbo and Wang, William Yang},
+  title     = {{MELON}: Provable Defense Against Indirect Prompt Injection Attacks in {AI} Agents},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  note      = {arXiv:2502.05174},
+  year      = {2025}
+}
+
+% === Deterministic Agent IFC, Capability Attenuation & Governance ===
 
 @article{camel_2025,
   author    = {Debenedetti, Edoardo and Shumailov, Ilia and Fan, Tianqi and Hayes, Jamie and Carlini, Nicholas and Fabian, Daniel and Kern, Christoph and Shi, Chongyang and Terzis, Andreas and Tram{\`e}r, Florian},
@@ -12,10 +248,25 @@
   year      = {2025}
 }
 
-@article{multicamel2026,
-  author    = {Peters-Gill, James and Semler, Avi and Bartsch, Henning and Shumailov, Ilia and Schroeder de Witt, Christian},
-  title     = {Can {CaMeLs} Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks},
-  journal   = {arXiv preprint arXiv:2610.05640},
+@article{fides_2025,
+  author    = {Costa, Manuel and K{\"o}pf, Boris and Kolluri, Aashish and Paverd, Andrew and Russinovich, Mark and Salem, Ahmed and Tople, Shruti and Wutschitz, Lukas and Zanella-B{\'e}guelin, Santiago},
+  title     = {Securing {AI} Agents with Information-Flow Control},
+  journal   = {arXiv preprint arXiv:2505.23643},
+  year      = {2025}
+}
+
+@inproceedings{attriguard2026,
+  author    = {He, Yu and Zhu, Haozhe and Li, Yiming and Shao, Shuo and Yao, Hongwei and Liu, Zhihao and Qin, Zhan},
+  title     = {{AttriGuard}: Defeating Indirect Prompt Injection in {LLM} Agents via Causal Attribution of Tool Invocations},
+  booktitle = {Proceedings of the 35th USENIX Security Symposium},
+  note      = {arXiv:2603.10749},
+  year      = {2026}
+}
+
+@article{neurotaint_2026,
+  author    = {Cai, Yuandao and Tang, Wensheng and Wen, Cheng and Qin, Shengchao},
+  title     = {Ghost in the Agent: Redefining Information Flow Tracking for {LLM} Agents},
+  journal   = {arXiv preprint arXiv:2604.23374},
   year      = {2026}
 }
 
@@ -24,6 +275,14 @@
   title     = {{ChainCaps}: Composition-Safe Tool-Using Agents via Monotonic Capability Attenuation},
   booktitle = {Second Workshop on Agents in the Wild: Safety, Security, and Beyond (AIWILD), ICML},
   note      = {arXiv:2605.26542},
+  year      = {2026}
+}
+
+@inproceedings{fatigue2026,
+  author    = {Mitchell, Margaret and Ghosh, Avijit and Passi, Samir},
+  title     = {{AI} Agents Push Humans Out of the Loop},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Position Paper Track},
+  note      = {arXiv:2608.23642},
   year      = {2026}
 }
 
@@ -37,26 +296,10 @@
   year      = {2026}
 }
 
-@article{neurotaint_2026,
-  author    = {Cai, Yuandao and Tang, Wensheng and Wen, Cheng and Qin, Shengchao},
-  title     = {Ghost in the Agent: Redefining Information Flow Tracking for {LLM} Agents},
-  journal   = {arXiv preprint arXiv:2604.23374},
-  year      = {2026}
-}
-
-@inproceedings{zhu2025melon,
-  author    = {Zhu, Kaijie and Yang, Xianjun and Wang, Jindong and Guo, Wenbo and Wang, William Yang},
-  title     = {{MELON}: Provable Defense Against Indirect Prompt Injection Attacks in {AI} Agents},
-  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
-  note      = {arXiv:2502.05174},
-  year      = {2025}
-}
-
-@inproceedings{attriguard2026,
-  author    = {He, Yu and Zhu, Haozhe and Li, Yiming and Shao, Shuo and Yao, Hongwei and Liu, Zhihao and Qin, Zhan},
-  title     = {{AttriGuard}: Defeating Indirect Prompt Injection in {LLM} Agents via Causal Attribution of Tool Invocations},
-  booktitle = {Proceedings of the 35th USENIX Security Symposium},
-  note      = {arXiv:2603.10749},
+@article{multicamel2026,
+  author    = {Peters-Gill, James and Semler, Avi and Bartsch, Henning and Shumailov, Ilia and Schroeder de Witt, Christian},
+  title     = {Can {CaMeLs} Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks},
+  journal   = {arXiv preprint arXiv:2610.05640},
   year      = {2026}
 }
 
@@ -65,110 +308,4 @@
   title     = {{APEX}: Active Protection at Execution Boundaries for {LLM} Agents},
   journal   = {arXiv preprint arXiv:2610.06966},
   year      = {2026}
-}
-
-@inproceedings{fatigue2026,
-  author    = {Mitchell, Margaret and Ghosh, Avijit and Passi, Samir},
-  title     = {{AI} Agents Push Humans Out of the Loop},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Position Paper Track},
-  note      = {arXiv:2608.23642},
-  year      = {2026}
-}
-
-@inproceedings{prompt_infection_2024,
-  author    = {Lee, Donghyun and Tiwari, Mo},
-  title     = {{Prompt Infection}: {LLM}-to-{LLM} Prompt Injection within Multi-Agent Systems},
-  booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
-  year      = {2024}
-}
-
-@article{masdrift_2026,
-  author    = {Xu, Zhuoning and Zhang, Xiucheng and Luo, Hanjun and Jin, Yingbin and Dong, Yinpeng and Salam, Hanan},
-  title     = {{MasDrift}: Benchmarking Authorization Preservation Across Multi-Agent Architectures},
-  journal   = {arXiv preprint arXiv:2602.04112},
-  year      = {2026}
-}
-
-@inproceedings{fides_2025,
-  author    = {Schuster, Roei and others},
-  title     = {Securing {AI} Agents with Information-Flow Control ({Fides})},
-  booktitle = {IEEE Symposium on Security and Privacy (S\&P)},
-  year      = {2025}
-}
-
-@inproceedings{tamas_2025,
-  author    = {Kavathekar, Ishan and Jain, Hemang and Rathod, Ameya and Kumaraguru, Ponnurangam and Ganu, Tanuja},
-  title     = {{TAMAS}: Benchmarking Adversarial Risks in Multi-Agent {LLM} Systems},
-  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL)},
-  year      = {2026}
-}
-
-@article{auth_propagation_2026,
-  author    = {Tallam, Krti},
-  title     = {Authorization Propagation in Multi-Agent {AI} Systems: Identity Governance as Infrastructure},
-  journal   = {arXiv preprint arXiv:2601.11904},
-  year      = {2026}
-}
-
-@article{appa_2026,
-  author    = {Kravchenko, Andrei and others},
-  title     = {Agentic Permissions Policy Algebra for Taint Confinement in {LLM} Agents ({APPA})},
-  journal   = {arXiv preprint arXiv:2607.24625},
-  year      = {2026}
-}
-
-@techreport{aarm_2026,
-  author    = {{Cloud Security Alliance}},
-  title     = {{AARM}: Autonomous Action Runtime Management Specification},
-  year      = {2026},
-  month     = {February}
-}
-
-@article{llamaguard_2023,
-  author    = {Inan, Hakan and others},
-  title     = {{Llama Guard}: {LLM}-based Input-Output Safeguard for Human-{AI} Conversations},
-  journal   = {arXiv preprint arXiv:2312.06674},
-  year      = {2023}
-}
-
-@inproceedings{nemoguard_2023,
-  author    = {Rebedea, Traian and others},
-  title     = {{NeMo Guardrails}: A Toolkit for Controllable and Safe {LLM} Applications},
-  booktitle = {Proceedings of the EMNLP: System Demonstrations},
-  year      = {2023}
-}
-
-@techreport{biba_1977,
-  author      = {Biba, Kenneth J.},
-  title       = {Integrity Considerations for Secure Computer Systems},
-  institution = {Electronic Systems Division, Air Force Systems Command, Hanscom AFB},
-  number      = {ESD-TR-76-372},
-  year        = {1977}
-}
-
-@misc{mcp_2024,
-  author       = {{Anthropic}},
-  title        = {Model Context Protocol ({MCP}) Specification},
-  year         = {2024},
-  howpublished = {\url{https://modelcontextprotocol.io}}
-}
-
-@article{saltzer_1975,
-  author    = {Saltzer, Jerome H. and Schroeder, Michael D.},
-  title     = {The Protection of Information in Computer Systems},
-  journal   = {Proceedings of the IEEE},
-  volume    = {63},
-  number    = {9},
-  pages     = {1278--1308},
-  year      = {1975}
-}
-
-@article{schneider_2000,
-  author    = {Schneider, Fred B.},
-  title     = {Enforceable Security Policies},
-  journal   = {ACM Transactions on Information and System Security (TISSEC)},
-  volume    = {3},
-  number    = {1},
-  pages     = {30--50},
-  year      = {2000}
 }

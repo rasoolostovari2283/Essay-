@@ -1,0 +1,45 @@
+\section{Implementation and Latency Reconciliation}
+\label{sec:implementation}
+To ensure full transparency for systems evaluation, we document the exact dual-runtime artifact structure, hardware environment, and measurement scope of every latency number reported in this paper.
+
+\subsection{Dual Reference Implementations (Python vs.\ TypeScript)}
+The public artifact repository ships two standalone, functionally aligned implementations of the GuardMAS specification—they are \emph{not} bridged via IPC during micro-benchmark timing:
+\begin{enumerate}
+    \item \textbf{TypeScript Kernel (\texttt{lib/guardmas/*}, Bun~1.4.5):} Implements canonical capability tokens, RFC~8785 JCS HMAC-SHA256 step-up grants, taint propagation (\texttt{taint.ts}), rule PDP evaluation (\texttt{guard.ts}), and the deterministic full-trace ablation harness (\texttt{scripts/run\_full\_ablation.ts}). All microsecond kernel timings ($4.47$--$49.07\,\mu\text{s}$, $11.8\,\mu\text{s}$, $43.5\,\mu\text{s}$) are measured strictly in-process inside this runtime.
+    \item \textbf{Python Live Harnesses (\texttt{run\_live\_api\_agentdojo\_v3.py}, archived v1):} Integrate directly with the official AgentDojo tool runtime and live commercial LLM APIs. The un-stubbed v3 harness measures \emph{isolated} pure Python PEP latency (\texttt{pep\_only\_us}: median $66.50\,\mu\text{s}$, mean $107.79\,\mu\text{s}$, p95 $312.90\,\mu\text{s}$, $n=335$ calls) separately from AgentDojo tool execution (\texttt{tool\_exec\_us}: median $56.10\,\mu\text{s}$, mean $76.31\,\mu\text{s}$), whereas the archived v1 \texttt{pep\_latency\_us} ($252.24\,\mu\text{s}$ mean, $152.8\,\mu\text{s}$ median) combined both operations.
+\end{enumerate}
+Note also a minor policy-mapping discrepancy in the archived v1 Python harness: 12 pure read-only travel tools (\texttt{get\_user\_information}, \texttt{get\_all\_hotels\_in\_city}, etc.) were omitted from the static TypeScript \texttt{AGENTDOJO\_TOOL\_TIERS} map and registered explicitly as \texttt{READ\_ONLY} during our full-trace ablation replay (\texttt{scripts/run\_full\_ablation.ts}) and in the hardened v3 runner. Similarly, the v1 Python harness tagged \texttt{get\_webpage} (a parameterized $\mathcal{T}_{\text{read}}^{\text{net}}$ fetch) as \texttt{TRANS\_STAGE} conservatively and routed \texttt{send\_email}/\texttt{send\_direct\_message} to \texttt{TRANS\_BLOCK\_QUARANTINED} whenever destination addresses failed heuristic matching—whereas \texttt{reserve\_hotel}, \texttt{delete\_file}, and \texttt{update\_password} routed to \texttt{TRANS\_STAGE}. The un-stubbed v3 harness aligns tool classifications directly with Table~\ref{tab:decision_precedence}.
+
+\subsection{Experimental Hardware and Unified Latency Table}
+The hardened full-trace TypeScript ablation benchmark (\texttt{docs/full\_trace\_ablation\_results.json}) executed on Linux~4.19 (gVisor x86\_64, 4~vCPUs, 4.0\,GiB RAM) using Bun~1.4.5 with 3~warmup rounds followed by 50~timed rounds over all $259$ verbatim mutating tool calls ($45$ adversarial + $214$ benign = $12{,}950$ timed samples per variant). Because runtime GC pauses create right-tailed variance in JIT environments, Table~\ref{tab:latency_reconciliation} reports medians and p95 alongside means and explicitly separates every latency measurement appearing across the paper.
+
+\begin{table*}[t]
+\caption{Unified Reconciliation of All Latency Measurements Reported Across This Manuscript, Specifying Runtime, Included Operations, and Sample Unit.}
+\label{tab:latency_reconciliation}
+\centering
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Reported Value} & \textbf{What Is Measured (Exact Scope)} & \textbf{Runtime / Source} & \textbf{Sample Unit ($n$)} & \textbf{Where Cited} \\
+\midrule
+$4.47\,\mu\text{s}$ med (mean $5.83$, p95 $8.11$) & Layer 1 taint check only (w/o L2 attenuation) & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$8.18\,\mu\text{s}$ med (mean $11.76$, p95 $20.30$) & Layer 2 token check only (w/o L1 taint) & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$9.80\,\mu\text{s}$ med (mean $14.24$, p95 $23.94$) & Pure PEP reject (L1+L2+L3, w/o L4 staging) & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$11.8 \pm 0.9\,\mu\text{s}$ & Pure PEP kernel micro-benchmark (domain mean) & TS Kernel Bench & Controlled traces & Table~\ref{tab:domain_evaluation}, Abstract \\
+$13.05\,\mu\text{s}$ med (mean $17.53$, p95 $27.00$) & Full PEP w/o $\mathcal{R}_{\text{slot}}$ (stages all writes) & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$17.6\,\mu\text{s}$ mean & Python auxiliary multi-turn interceptor check & Python~3.11 & $N=20$ cohort & Supp.~Sec.~S2-B \\
+$28.0\,\mu\text{s}$ ($0.028$\,ms) & Binary GuardMAS w/ full trace-replay serialization & TS Trace Bench & 629 pairings & Table~\ref{tab:agentdojo_utility_results} \\
+$31.0\,\mu\text{s}$ ($0.031$\,ms) & Policy Manifest Oracle (direct hash lookup, no PDP) & TS Trace Bench & 629 pairings & Table~\ref{tab:agentdojo_utility_results} \\
+$37.61\,\mu\text{s}$ med (mean $44.43$, p95 $73.34$) & PEP + Autonomous Rule PDP (no HITL staging) & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$39.41\,\mu\text{s}$ med (mean $49.07$, p95 $82.41$) & Dual-pass PEP + Rule PDP + JCS HMAC grant verify & Bun~1.4.5 (TS) & 259 calls $\times$ 50 ($12{,}950$) & Table~\ref{tab:ablation_study}-C \\
+$43.5\,\mu\text{s}$ ($0.044$\,ms) & Full end-to-end TS mediation pipeline w/ staging prep & TS Trace Bench & 629 pairings & Table~\ref{tab:agentdojo_utility_results} \\
+$56.10\,\mu\text{s}$ med (mean $76.31$) & In-memory AgentDojo tool execution only (\texttt{tool\_exec\_us}) & Python v3 Live & 335 GuardMAS calls & Table~\ref{tab:live_v3_unstubbed} \\
+$66.50\,\mu\text{s}$ med (mean $107.79$, p95 $312.90$) & \textbf{Isolated pure Python PEP} (\texttt{pep\_only\_us}, v3) & Python v3 Live & 335 GuardMAS calls & Table~\ref{tab:live_v3_unstubbed}, Abstract \\
+$252.24 \pm 431.62\,\mu\text{s}$ (med $152.8$) & \textbf{PEP + live AgentDojo tool execution} (combined, v1) & Python v1 Live & 622 benign calls & Table~\ref{tab:live_closed_loop_agentdojo} \\
+$4.52$--$30.16$\,s & End-to-end multi-turn LLM API inference latency & Live APIs & $N=384$ / $336$ / $261$ & Tables~\ref{tab:live_v3_unstubbed}, \ref{tab:live_closed_loop_agentdojo}, \ref{tab:multi_model_live_results} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

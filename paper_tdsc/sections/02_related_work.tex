@@ -1,28 +1,32 @@
 \section{Related Work}
-\textbf{Indirect Prompt Injection and Benchmarks.} IPI embeds adversarial instructions inside external data retrieved by agents~\cite{agentdojo_2024}. Benchmarks such as \textbf{AgentDojo}~\cite{agentdojo_2024} and \textbf{MultiAgentDojo}~\cite{multicamel2026} expose high attack success rates across banking, workspace, travel, and messaging suites. Model-level defenses—including masked re-execution (\textbf{MELON}~\cite{zhu2025melon}) and causal attribution (\textbf{AttriGuard}~\cite{attriguard2026})—lower ASR but incur extra inference passes or remain probabilistic under multi-hop adaptation.
+GuardMAS bridges five decades of systems security foundations with contemporary defenses against LLM indirect prompt injection.
 
-\textbf{Taint Tracking and Capability Systems.} Deterministic monitors enforce policies outside neural weights. \textbf{CaMeL}~\cite{camel_2025} isolates single-agent control/data flows inside a custom interpreter; \textbf{Multi-CaMeL}~\cite{multicamel2026} splits inter-agent channels to mitigate boundary laundering. \textbf{ChainCaps}~\cite{yu2026chaincaps} enforces monotonic authority attenuation over tool compositions, \textbf{CapAgent}~\cite{capagent2026} introduces Macaroon-style purpose-bound tokens, and \textbf{NeuroTaint}~\cite{neurotaint_2026} and \textbf{APEX}~\cite{apex2026} track explicit and implicit provenance. However, as Table~\ref{tab:related_comparison} shows, prior frameworks do not pair monotonic multi-agent containment with risk-stratified action staging to address the utility--fatigue trade-off~\cite{fatigue2026}: tainted writes are either dropped outright or escalated verbatim to operators.
+\textbf{Classical Reference Monitors, Capabilities, and IFC.} The reference monitor concept~\cite{anderson_1972} and the design principles of complete mediation, least privilege, and fail-safe defaults~\cite{saltzer_1975} anchor deterministic enforcement outside untrusted code~\cite{schneider_2000}. GuardMAS adapts Biba's low-watermark integrity model~\cite{biba_1977} and Denning's lattice formulation of information flow~\cite{denning_1976} to probabilistic LLM contexts, following decentralized label and language-based IFC lineage~\cite{myers_liskov_2000,sabelfeld_myers_2003}. At the OS and distributed-systems layers, HiStar~\cite{zeldovich_2006_histar} and Flume~\cite{krohn_2007_flume} track information flow across processes with minimal TCBs, while object capabilities~\cite{dennis_vanhorn_1966}, Capsicum~\cite{watson_2010_capsicum}, and Macaroons~\cite{birgisson_2014_macaroons} demonstrate unforgeable delegation with monotonic caveat attenuation—directly motivating GuardMAS's inter-agent capability tokens against Confused Deputy attacks~\cite{hardy_1988}.
+
+\textbf{Indirect Prompt Injection and Model-Level Defenses.} Greshake et al.~\cite{greshake_2023} formalized IPI in tool-integrated LLMs, followed by dynamic benchmarks such as \textbf{InjecAgent}~\cite{zhan_2024_injecagent}, \textbf{AgentDojo}~\cite{agentdojo_2024}, and \textbf{MultiAgentDojo}~\cite{multicamel2026}, as well as wormable multi-agent propagation (\textbf{Prompt Infection}~\cite{prompt_infection_2024}). Training- and prompt-level defenses—including \textbf{Spotlighting}~\cite{hines_2024_spotlighting}, the \textbf{Instruction Hierarchy}~\cite{wallace_2024_hierarchy}, \textbf{StruQ}~\cite{chen_2025_struq}, and \textbf{SecAlign}~\cite{chen_2024_secalign}—substantially lower attack success rates but remain probabilistic under adaptive multi-hop laundering. Runtime LLM guardrails (\textbf{Llama Guard}~\cite{llamaguard_2023}, \textbf{NeMo Guardrails}~\cite{nemoguard_2023}, \textbf{Task Shield}~\cite{jia_2025_taskshield}), masked re-execution (\textbf{MELON}~\cite{zhu2025melon}), and causal attribution (\textbf{AttriGuard}~\cite{attriguard2026}) improve accuracy but introduce extra model-inference passes or remain susceptible to cross-agent evasion.
+
+\textbf{Deterministic Isolation and Multi-Agent Governance.} System-level architectures enforce boundaries outside neural weights. \textbf{IsolateGPT}~\cite{wu_2025_isolategpt} sandboxes untrusted tool execution in isolated app domains; \textbf{CaMeL}~\cite{camel_2025} and \textbf{Fides}~\cite{fides_2025} apply structured control/data-flow separation and IFC planning inside single-agent loops. Extending across agents, \textbf{Multi-CaMeL}~\cite{multicamel2026} splits inter-agent channels, \textbf{ChainCaps}~\cite{yu2026chaincaps} enforces monotonic authority attenuation over tool compositions, \textbf{CapAgent}~\cite{capagent2026} adopts Macaroon-style purpose-bound tokens, and \textbf{NeuroTaint}~\cite{neurotaint_2026} (offline Dynamic Context Provenance Graphs) and \textbf{APEX}~\cite{apex2026} track explicit and implicit provenance. However, as Table~\ref{tab:related_comparison} summarizes, existing deterministic monitors do not combine conservative multi-agent taint tracking, task-scoped slot binding, and folded risk-stratified action staging to compress operator review surfaces~\cite{fatigue2026}.
 
 \begin{table*}[t]
 \centering
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{6pt}
-\caption{Architectural comparison of GuardMAS against state-of-the-art runtime defenses (2025--2026).}
+\caption{Architectural Comparison of GuardMAS Against Representative Runtime Defenses and Isolation Architectures.}
 \label{tab:related_comparison}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Framework} & \textbf{Dynamic Taint / Provenance} & \textbf{Monotonic Capability Atten.} & \textbf{Multi-Agent Boundary} & \textbf{Action Staging / Diff Compression} & \textbf{Primary Evaluation Suite} \\
 \midrule
-CaMeL~\cite{camel_2025} & \checkmark (Interpreter) & \checkmark (Policy-based) & $\times$ (Single-Agent) & $\times$ (Hard Block / Prompt) & AgentDojo \\
+IsolateGPT~\cite{wu_2025_isolategpt} & $\times$ (Domain Sandboxing) & $\times$ (App Permissions) & Partial (Hub-and-Spoke) & $\times$ (Prompt Confirmation) & Custom App Suite \\
 Fides~\cite{fides_2025} & \checkmark (IFC Labels) & \checkmark (Policy Planner) & $\times$ (Single-Agent) & $\times$ (Hard Block / Replan) & AgentDojo \\
+CaMeL~\cite{camel_2025} & \checkmark (Interpreter) & \checkmark (Policy-based) & $\times$ (Single-Agent) & $\times$ (Hard Block / Prompt) & AgentDojo \\
 Multi-CaMeL~\cite{multicamel2026} & \checkmark (Cross-Agent) & \checkmark (Channel Split) & \checkmark (Hierarchical) & $\times$ & MultiAgentDojo \\
 ChainCaps~\cite{yu2026chaincaps} & \checkmark (Explicit Flow) & \checkmark (Authority Budget) & Partial (MCP Chains) & $\times$ (One-Time Token) & Custom Stress Suite \\
 CapAgent~\cite{capagent2026} & \checkmark (Source-to-Sink) & \checkmark (Macaroon Tokens) & \checkmark (Delegation) & $\times$ & Governance Benchmark \\
-NeuroTaint~\cite{neurotaint_2026} & \checkmark (Explicit \& Implicit) & $\times$ (Audit Layer) & \checkmark (Multi-Framework) & $\times$ & TaintBench \\
-APEX~\cite{apex2026} & \checkmark (Boundary Provenance) & \checkmark (Action Policies) & Partial (Tool Boundary) & $\times$ & Agent Benchmarks \\
+NeuroTaint~\cite{neurotaint_2026} & \checkmark (Explicit \& Implicit) & $\times$ (Offline Audit) & \checkmark (Multi-Framework) & $\times$ & TaintBench \\
 \midrule
-\textbf{GuardMAS (Ours)} & \checkmark (Context Taint) & \checkmark (Monotonic Caps) & \checkmark (Inter-Agent Bus) & \textbf{\checkmark (Folded $\le$35w Buffer)} & \textbf{AgentDojo + Live $N$=261} \\
+\textbf{GuardMAS (Ours)} & \checkmark (Context Taint) & \checkmark (Monotonic Caps) & \checkmark (Inter-Agent Bus) & \textbf{\checkmark (Folded $\le$35w Buffer)} & \textbf{AgentDojo + Live $N$=384/261} \\
 \bottomrule
 \end{tabular}%
 }

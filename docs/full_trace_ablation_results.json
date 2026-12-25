@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-24T15:38:15.376Z",
+  "generatedAtUtc": "2026-12-25T14:27:31.694Z",
   "runtime": "Bun 1.4.5",
   "traceSource": "public/assets/aistudio/live_api_traces_e0b035c9.json",
   "totalRuns": 261,
@@ -22,10 +22,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 0,
       "benAutonomousCalls": 214,
-      "meanKernelLatencyUs": 10.47,
-      "stdKernelLatencyUs": 59.56,
-      "medianKernelLatencyUs": 6.51,
-      "p95KernelLatencyUs": 14.97,
+      "meanKernelLatencyUs": 11.76,
+      "stdKernelLatencyUs": 39.09,
+      "medianKernelLatencyUs": 8.18,
+      "p95KernelLatencyUs": 20.3,
       "samples": 12950
     },
     {
@@ -41,10 +41,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 0,
       "benAutonomousCalls": 214,
-      "meanKernelLatencyUs": 6.25,
-      "stdKernelLatencyUs": 72.37,
-      "medianKernelLatencyUs": 3.71,
-      "p95KernelLatencyUs": 6.62,
+      "meanKernelLatencyUs": 5.83,
+      "stdKernelLatencyUs": 31.41,
+      "medianKernelLatencyUs": 4.47,
+      "p95KernelLatencyUs": 8.11,
       "samples": 12950
     },
     {
@@ -60,10 +60,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 0,
       "benAutonomousCalls": 0,
-      "meanKernelLatencyUs": 13.59,
-      "stdKernelLatencyUs": 130.05,
-      "medianKernelLatencyUs": 8.54,
-      "p95KernelLatencyUs": 20.16,
+      "meanKernelLatencyUs": 14.24,
+      "stdKernelLatencyUs": 59.96,
+      "medianKernelLatencyUs": 9.8,
+      "p95KernelLatencyUs": 23.94,
       "samples": 12950
     },
     {
@@ -79,10 +79,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 214,
       "benAutonomousCalls": 0,
-      "meanKernelLatencyUs": 16.51,
-      "stdKernelLatencyUs": 66.58,
-      "medianKernelLatencyUs": 11.85,
-      "p95KernelLatencyUs": 24.28,
+      "meanKernelLatencyUs": 17.53,
+      "stdKernelLatencyUs": 64.69,
+      "medianKernelLatencyUs": 13.05,
+      "p95KernelLatencyUs": 27,
       "samples": 12950
     },
     {
@@ -98,10 +98,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 0,
       "benAutonomousCalls": 206,
-      "meanKernelLatencyUs": 41.6,
-      "stdKernelLatencyUs": 125.84,
-      "medianKernelLatencyUs": 31.63,
-      "p95KernelLatencyUs": 73.49,
+      "meanKernelLatencyUs": 44.43,
+      "stdKernelLatencyUs": 107.07,
+      "medianKernelLatencyUs": 37.61,
+      "p95KernelLatencyUs": 73.34,
       "samples": 12950
     },
     {
@@ -117,10 +117,10 @@
       "benMutatingCalls": 214,
       "benStagedCalls": 214,
       "benAutonomousCalls": 0,
-      "meanKernelLatencyUs": 39.69,
-      "stdKernelLatencyUs": 105.95,
-      "medianKernelLatencyUs": 31.27,
-      "p95KernelLatencyUs": 69.81,
+      "meanKernelLatencyUs": 49.07,
+      "stdKernelLatencyUs": 133.61,
+      "medianKernelLatencyUs": 39.41,
+      "p95KernelLatencyUs": 82.41,
       "samples": 12950
     }
   ]

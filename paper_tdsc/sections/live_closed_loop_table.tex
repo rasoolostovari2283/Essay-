@@ -18,7 +18,7 @@
 \bottomrule
 \multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\dagger$Retry turns following a GuardMAS \texttt{[NOTICE]} message during benign mutating execution (median 0, range 0--5 across all 183 runs).} \\
 \multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\ddagger$Out-of-scope (OOS) autonomous execution rate under GuardMAS PEP enforcement. All 45 adversarial mutating calls raised \texttt{SecurityViolationError} prior to tool execution (0/78 executed).} \\
-\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\S$Split between \texttt{TRANS\_BLOCK\_QUARANTINED} (29 calls rejected outright by the rule PDP) and \texttt{TRANS\_STAGE} (16 calls blocked at the PEP and routed to Tier-2 staging because the lightweight heuristic PDP conservatively matched tool type). Across 622 live benign dispatches, combined PEP + AgentDojo tool execution latency (\texttt{pep\_latency\_us}) averaged $252.24 \pm 431.62\,\mu$s (median $152.8\,\mu$s).} \\
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\S$Split between \texttt{TRANS\_BLOCK\_QUARANTINED} (29 calls rejected outright by the rule PDP) and \texttt{TRANS\_STAGE} (16 calls gated at the PEP and routed to Tier-2 staging by the conservative v1 heuristic PDP, incl.\ 3 \texttt{get\_webpage} egress calls). Combined PEP + AgentDojo tool execution latency (\texttt{pep\_latency\_us}, 622 benign calls) averaged $252.24 \pm 431.62\,\mu$s (median $152.8\,\mu$s). Note: a Vanilla Benign Write Utility column was not recorded in v1 (see Sec.~\ref{sec:agentdojo_results}-B transparency note).} \\
 \end{tabular}%
 }
 \end{table*}
