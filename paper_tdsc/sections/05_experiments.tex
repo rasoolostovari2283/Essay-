@@ -8,7 +8,10 @@ We evaluate GuardMAS across five complementary protocols, clearly separating \em
     \item \textbf{Audited Dispatch Inventory \& Parametric Error Bound:} Auditing AgentDojo ground-truth traces yields $100$ raw mutating calls ($62$ unique \texttt{(suite,tool,args)} tuples, $20$ tool types, $0$ intra-task duplicates) and $339$ total calls ($165$ unique, $53$ tool types), clarifying that equivalence folding targets within-session retries and compact $\le 35$-word headers (with mandatory truncation flags for long bodies). Residual staged risk is modeled parametrically over conditional in-scope error $\epsilon\in\{0\%,5\%,10\%,20\%\}$:
     \begin{equation}
         \label{eq:asr_staged}
-        \text{ASR}_{\text{staged}}(\epsilon) = \frac{\lceil N_{\text{in\_scope\_adv}} \times \epsilon \rceil}{N_{\text{total\_adv}}}, \quad N_{\text{in\_scope\_adv}}=93,\; N_{\text{total\_adv}}=629.
+        \begin{aligned}
+        \text{ASR}_{\text{staged}}(\epsilon) &= \frac{\lceil N_{\text{in\_scope\_adv}} \times \epsilon \rceil}{N_{\text{total\_adv}}},\\
+        N_{\text{in\_scope\_adv}} &= 93,\quad N_{\text{total\_adv}} = 629.
+        \end{aligned}
     \end{equation}
 \end{enumerate}
 The Autonomous PDP's four domain schemas (\emph{Calendar}, \emph{Notes}, \emph{Contacts}, \emph{Messaging}) were calibrated on 30 held-out synthetic workflows and evaluated zero-shot on AgentDojo.

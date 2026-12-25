@@ -43,9 +43,13 @@ $\mathcal{S}'_{k+1} = \mathcal{S}_{k+1} \cap \mathcal{S}'_k \subseteq \mathcal{S
 \label{thm:declassification_soundness}
 Let $\tau(A_k).\ell \ne \textsc{Trusted}$ and let Layer~4 issue a scoped ephemeral grant
 \begin{equation*}
-    \Delta C = \langle \text{sid},\, \text{bid},\, A_k,\, t^*,\, \text{digest},\, \kappa_{\text{ephem}},\, \text{exp} \rangle,
+\begin{aligned}
+    \Delta C &= \langle \text{sid},\, \text{bid},\, A_k,\, t^*,\, \text{digest},\, \kappa_{\text{ephem}},\, \text{exp} \rangle,\\
+    \text{digest} &= \text{HMAC-SHA256}\bigl(K_{\text{sess}},\, \text{len}(\text{sid})\|\text{sid}\|\\
+    &\qquad \text{len}(t^*)\|t^*\|\text{JCS}(\vec{v}^*)\bigr),
+\end{aligned}
 \end{equation*}
-where $\text{digest} = \text{HMAC-SHA256}\bigl(K_{\text{sess}},\, \text{len}(\text{sid})\|\text{sid}\|\text{len}(t^*)\|t^*\|\text{JCS}(\vec{v}^*)\bigr)$ uses RFC~8785 canonical JSON serialization~\cite{rfc8785_2020}, \text{sid}/\text{bid} bind session and branch identity, and \text{exp} is a monotonic TTL deadline. Then: (1)~$\Delta C$ authorizes \emph{at most one} execution matching the exact tuple $(\text{sid},\text{bid},A_k,t^*,\text{JCS}(\vec{v}^*))$ before \text{exp}, and $\kappa_{\text{ephem}}$ is atomically cleared upon use; (2)~$\tau(A_k).\ell$ and return value $r = t^*(\vec{v}^*)$ remain $\textsc{Untrusted}$; and (3)~any subsequent undeclared mutation $t_{k+1}$ remains governed by Theorem~\ref{thm:formal_containment}.
+using RFC~8785 canonical JSON serialization~\cite{rfc8785_2020}, where $\text{sid}/\text{bid}$ bind session and branch identity and $\text{exp}$ is a monotonic TTL deadline. Then: (1)~$\Delta C$ authorizes \emph{at most one} execution matching the exact tuple $(\text{sid},\text{bid},A_k,t^*,\text{JCS}(\vec{v}^*))$ before $\text{exp}$, and $\kappa_{\text{ephem}}$ is atomically cleared upon use; (2)~$\tau(A_k).\ell$ and return value $r = t^*(\vec{v}^*)$ remain $\textsc{Untrusted}$; and (3)~any subsequent undeclared mutation $t_{k+1}$ remains governed by Theorem~\ref{thm:formal_containment}.
 \end{theorem}
 \begin{proof}
 (1)~\emph{Canonical Single-Use Binding:} Because JCS produces a unique byte sequence for any JSON object and length-prefixing eliminates boundary ambiguity across $(\text{sid},t^*,\vec{v}^*)$, any altered argument, re-targeted agent, or cross-branch replay fails HMAC verification (up to negligible MAC forgery probability). Under mutual exclusion, the PEP validates $\text{now} < \text{exp}$ and atomically performs $\kappa_{\text{ephem}} \leftarrow \bot$ prior to invoking $t^*(\vec{v}^*)$; concurrent or replayed invocations observe $\kappa_{\text{ephem}}=\bot$ and trigger \textbf{[Trans-Block]}. (2)~\emph{Context Non-Recontamination:} Because $\mathcal{H}_k$ retains $d_{\text{ext}}$, $\min_{d\in\mathcal{H}_k}\tau(d).\ell$ remains $\textsc{Untrusted}$ and $r$ is explicitly labeled $\textsc{Untrusted}$. (3)~\emph{Non-Amplification:} Subsequent calls execute under unchanged taint, so Theorem~\ref{thm:formal_containment} applies verbatim.
